@@ -3,7 +3,9 @@ import 'package:flutter_rasp/flutter_rasp.dart';
 import 'package:flutter_rasp/src/flutter_rasp_platform_interface.dart';
 import 'package:flutter_rasp/src/flutter_rasp_pigeon.dart';
 
-import 'helpers/mock_platform.dart';
+import 'support/fakes/fake_flutter_rasp_platform.dart';
+import 'support/fresh_rasp.dart';
+import 'support/platform_override.dart';
 
 void main() {
   test('PigeonFlutterRasp is the default instance', () {
@@ -11,12 +13,13 @@ void main() {
   });
 
   group('Initialization', () {
-    late MockFlutterRaspPlatform mockPlatform;
+    late FakeFlutterRaspPlatform fakePlatform;
     late FlutterRasp rasp;
 
     setUp(() {
-      mockPlatform = MockFlutterRaspPlatform();
-      FlutterRaspPlatform.instance = mockPlatform;
+      fakePlatform = FakeFlutterRaspPlatform();
+      usePlatform(fakePlatform);
+      addTearDown(fakePlatform.controller.close);
       rasp = freshRasp();
     });
 
@@ -24,7 +27,7 @@ void main() {
       await rasp.initialize(onThreatDetected: (_) {});
 
       expect(rasp.isInitialized, isTrue);
-      expect(mockPlatform.monitoringStarted, isTrue);
+      expect(fakePlatform.monitoringStarted, isTrue);
     });
 
     test('starts monitoring with threatCallback only', () async {
@@ -48,12 +51,13 @@ void main() {
   });
 
   group('Threat stream', () {
-    late MockFlutterRaspPlatform mockPlatform;
+    late FakeFlutterRaspPlatform fakePlatform;
     late FlutterRasp rasp;
 
     setUp(() {
-      mockPlatform = MockFlutterRaspPlatform();
-      FlutterRaspPlatform.instance = mockPlatform;
+      fakePlatform = FakeFlutterRaspPlatform();
+      usePlatform(fakePlatform);
+      addTearDown(fakePlatform.controller.close);
       rasp = freshRasp();
     });
 
@@ -61,7 +65,7 @@ void main() {
       final detected = <Set<Threat>>[];
       await rasp.initialize(onThreatDetected: detected.add);
 
-      mockPlatform.controller.add(['root', 'emulator']);
+      fakePlatform.controller.add(['root', 'emulator']);
       await Future.delayed(Duration.zero);
 
       expect(detected.length, 1);
@@ -72,11 +76,11 @@ void main() {
       final detected = <Set<Threat>>[];
       await rasp.initialize(onThreatDetected: detected.add);
 
-      mockPlatform.controller.add(['root', 'nonexistent']);
+      fakePlatform.controller.add(['root', 'nonexistent']);
       await Future.delayed(Duration.zero);
       expect(detected.first, {Threat.root});
 
-      mockPlatform.controller.add(['nonexistent']);
+      fakePlatform.controller.add(['nonexistent']);
       await Future.delayed(Duration.zero);
       expect(detected.length, 1, reason: 'empty set should not fire callback');
     });
@@ -90,7 +94,7 @@ void main() {
         threatCallback: ThreatCallback(onRoot: () => callbackRoot = true),
       );
 
-      mockPlatform.controller.add(['root']);
+      fakePlatform.controller.add(['root']);
       await Future.delayed(Duration.zero);
 
       expect(detected.length, 1);
@@ -100,7 +104,7 @@ void main() {
     test('stream error does not crash (handled gracefully)', () async {
       await rasp.initialize(onThreatDetected: (_) {});
 
-      mockPlatform.controller.addError('simulated error');
+      fakePlatform.controller.addError('simulated error');
       await Future.delayed(Duration.zero);
 
       // Should still be initialized — error is caught internally
@@ -110,7 +114,7 @@ void main() {
     test('stream done resets state', () async {
       await rasp.initialize(onThreatDetected: (_) {});
 
-      await mockPlatform.controller.close();
+      await fakePlatform.controller.close();
       await Future.delayed(Duration.zero);
 
       expect(rasp.isInitialized, isFalse);
@@ -118,12 +122,13 @@ void main() {
   });
 
   group('Listener management', () {
-    late MockFlutterRaspPlatform mockPlatform;
+    late FakeFlutterRaspPlatform fakePlatform;
     late FlutterRasp rasp;
 
     setUp(() {
-      mockPlatform = MockFlutterRaspPlatform();
-      FlutterRaspPlatform.instance = mockPlatform;
+      fakePlatform = FakeFlutterRaspPlatform();
+      usePlatform(fakePlatform);
+      addTearDown(fakePlatform.controller.close);
       rasp = freshRasp();
     });
 
@@ -137,7 +142,7 @@ void main() {
 
       rasp.attachListener(ThreatCallback(onRoot: () => secondCalled = true));
 
-      mockPlatform.controller.add(['root']);
+      fakePlatform.controller.add(['root']);
       await Future.delayed(Duration.zero);
 
       expect(firstCalled, isFalse);
@@ -153,7 +158,7 @@ void main() {
 
       rasp.detachListener();
 
-      mockPlatform.controller.add(['root']);
+      fakePlatform.controller.add(['root']);
       await Future.delayed(Duration.zero);
 
       expect(called, isFalse);
@@ -168,12 +173,13 @@ void main() {
   });
 
   group('Scan & individual checks', () {
-    late MockFlutterRaspPlatform mockPlatform;
+    late FakeFlutterRaspPlatform fakePlatform;
     late FlutterRasp rasp;
 
     setUp(() {
-      mockPlatform = MockFlutterRaspPlatform();
-      FlutterRaspPlatform.instance = mockPlatform;
+      fakePlatform = FakeFlutterRaspPlatform();
+      usePlatform(fakePlatform);
+      addTearDown(fakePlatform.controller.close);
       rasp = freshRasp();
     });
 
@@ -200,9 +206,9 @@ void main() {
     });
 
     /// Data-driven test for all 16 individual check methods.
-    for (final entry in _checkEntries) {
+    for (final entry in _checkEntries()) {
       test('${entry.methodName} delegates to platform', () async {
-        mockPlatform.checkResults = {entry.threatName: entry.expected};
+        fakePlatform.checkResults = {entry.threatName: entry.expected};
         await rasp.initialize(onThreatDetected: (_) {});
 
         final result = await entry.check(rasp);
@@ -212,12 +218,13 @@ void main() {
   });
 
   group('Screen capture', () {
-    late MockFlutterRaspPlatform mockPlatform;
+    late FakeFlutterRaspPlatform fakePlatform;
     late FlutterRasp rasp;
 
     setUp(() {
-      mockPlatform = MockFlutterRaspPlatform();
-      FlutterRaspPlatform.instance = mockPlatform;
+      fakePlatform = FakeFlutterRaspPlatform();
+      usePlatform(fakePlatform);
+      addTearDown(fakePlatform.controller.close);
       rasp = freshRasp();
     });
 
@@ -233,12 +240,13 @@ void main() {
   });
 
   group('Dispose', () {
-    late MockFlutterRaspPlatform mockPlatform;
+    late FakeFlutterRaspPlatform fakePlatform;
     late FlutterRasp rasp;
 
     setUp(() {
-      mockPlatform = MockFlutterRaspPlatform();
-      FlutterRaspPlatform.instance = mockPlatform;
+      fakePlatform = FakeFlutterRaspPlatform();
+      usePlatform(fakePlatform);
+      addTearDown(fakePlatform.controller.close);
       rasp = freshRasp();
     });
 
@@ -247,7 +255,7 @@ void main() {
       await rasp.dispose();
 
       expect(rasp.isInitialized, isFalse);
-      expect(mockPlatform.monitoringStopped, isTrue);
+      expect(fakePlatform.monitoringStopped, isTrue);
     });
   });
 }
@@ -267,7 +275,7 @@ class _CheckEntry {
   );
 }
 
-final _checkEntries = [
+List<_CheckEntry> _checkEntries() => [
   _CheckEntry('isRooted', 'root', true, (r) => r.isRooted()),
   _CheckEntry('isEmulator', 'emulator', true, (r) => r.isEmulator()),
   _CheckEntry('isDebugged', 'debug', true, (r) => r.isDebugged()),

@@ -1,8 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/fakes/fake_asset_bundle.dart';
+
 import 'package:flutter_rasp/flutter_rasp.dart';
 
 void main() {
@@ -23,10 +25,10 @@ void main() {
         'm3Vc6EX0lhszLLtSebz8\n'
         '-----END CERTIFICATE-----';
 
-    late _FakeAssetBundle fakeBundle;
+    late FakeAssetBundle fakeBundle;
 
     setUp(() {
-      fakeBundle = _FakeAssetBundle({'assets/certs/test.pem': testPem});
+      fakeBundle = FakeAssetBundle({'assets/certs/test.pem': testPem});
     });
 
     test('createContext() returns a SecurityContext with valid PEM', () async {
@@ -61,7 +63,7 @@ void main() {
     });
 
     test('createContext() throws on invalid PEM content', () async {
-      final badBundle = _FakeAssetBundle({
+      final badBundle = FakeAssetBundle({
         'assets/certs/bad.pem':
             '-----BEGIN CERTIFICATE-----\n'
             'not-valid-base64!!!\n'
@@ -86,24 +88,4 @@ void main() {
       );
     });
   });
-}
-
-/// Minimal [AssetBundle] fake for unit testing.
-class _FakeAssetBundle extends CachingAssetBundle {
-  final Map<String, String> _assets;
-
-  _FakeAssetBundle(this._assets);
-
-  @override
-  Future<String> loadString(String key, {bool cache = true}) async {
-    if (!_assets.containsKey(key)) {
-      throw FlutterError('Asset not found: $key');
-    }
-    return _assets[key]!;
-  }
-
-  @override
-  Future<ByteData> load(String key) async {
-    throw UnimplementedError();
-  }
 }

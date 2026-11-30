@@ -5,7 +5,7 @@ import 'package:flutter_rasp/flutter_rasp.dart';
 import 'package:flutter_rasp/src/flutter_rasp_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
-class MockFlutterRaspPlatform
+class FakeFlutterRaspPlatform
     with MockPlatformInterfaceMixin
     implements FlutterRaspPlatform {
   final StreamController<List<String>> controller =
@@ -128,11 +128,4 @@ class MockFlutterRaspPlatform
   Future<void> flushReporter() async {
     flushCalls++;
   }
-}
-
-FlutterRasp freshRasp() {
-  final rasp = FlutterRasp.instance;
-  // ignore: invalid_use_of_visible_for_testing_member
-  rasp.resetForTesting();
-  return rasp;
 }

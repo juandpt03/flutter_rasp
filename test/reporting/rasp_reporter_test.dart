@@ -2,29 +2,23 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_rasp/flutter_rasp.dart';
-// ignore: implementation_imports
-import 'package:flutter_rasp/src/flutter_rasp_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../helpers/mock_platform.dart';
+import '../support/fakes/fake_flutter_rasp_platform.dart';
+import '../support/platform_override.dart';
 
 void main() {
-  late MockFlutterRaspPlatform mockPlatform;
+  late FakeFlutterRaspPlatform fakePlatform;
   late RaspReporter reporter;
 
   setUp(() async {
-    // Dispose any leftover reporter state from a previous test so
-    // FlutterError.onError is restored before we swap in a fresh mock.
-    await RaspReporter.instance.dispose();
-
-    mockPlatform = MockFlutterRaspPlatform();
-    FlutterRaspPlatform.instance = mockPlatform;
+    fakePlatform = FakeFlutterRaspPlatform();
+    usePlatform(fakePlatform);
+    addTearDown(fakePlatform.controller.close);
+    // Runs before the platform is restored (tear-downs run in reverse).
+    addTearDown(RaspReporter.instance.dispose);
     reporter = RaspReporter.instance;
     await reporter.resetForTesting();
-  });
-
-  tearDown(() async {
-    await RaspReporter.instance.dispose();
   });
 
   // Error capture is opt-in (off by default), so enable it explicitly
@@ -43,8 +37,8 @@ void main() {
 
       expect(reporter.isInitialized, isTrue);
       expect(reporter.config, cfg);
-      expect(mockPlatform.initReporterCalls, 1);
-      expect(mockPlatform.lastReporterConfig, cfg);
+      expect(fakePlatform.initReporterCalls, 1);
+      expect(fakePlatform.lastReporterConfig, cfg);
     });
 
     test('throws when called twice without dispose', () async {
@@ -60,7 +54,7 @@ void main() {
           ),
         ),
       );
-      expect(mockPlatform.initReporterCalls, 1);
+      expect(fakePlatform.initReporterCalls, 1);
     });
 
     test(
@@ -100,13 +94,13 @@ void main() {
       await reporter.dispose();
 
       expect(reporter.isInitialized, isFalse);
-      expect(mockPlatform.disposeReporterCalls, 1);
+      expect(fakePlatform.disposeReporterCalls, 1);
       expect(identical(FlutterError.onError, original), isTrue);
     });
 
     test('is a no-op when not initialized', () async {
       await reporter.dispose();
-      expect(mockPlatform.disposeReporterCalls, 0);
+      expect(fakePlatform.disposeReporterCalls, 0);
     });
   });
 
@@ -121,8 +115,8 @@ void main() {
         data: const {'screen': 'home', 'attempt': 2},
       );
 
-      expect(mockPlatform.breadcrumbs, hasLength(1));
-      final b = mockPlatform.breadcrumbs.single;
+      expect(fakePlatform.breadcrumbs, hasLength(1));
+      final b = fakePlatform.breadcrumbs.single;
       expect(b['message'], 'user tapped login');
       expect(b['category'], 'ui');
       expect(b['level'], 'warning');
@@ -137,12 +131,12 @@ void main() {
       await reporter.initialize(configFor());
       await reporter.addBreadcrumb(message: 'no data');
 
-      expect(mockPlatform.breadcrumbs.single['dataJson'], '');
+      expect(fakePlatform.breadcrumbs.single['dataJson'], '');
     });
 
     test('is a no-op before initialize()', () async {
       await reporter.addBreadcrumb(message: 'ignored');
-      expect(mockPlatform.breadcrumbs, isEmpty);
+      expect(fakePlatform.breadcrumbs, isEmpty);
     });
   });
 
@@ -153,8 +147,8 @@ void main() {
       final stack = StackTrace.current;
       await reporter.captureException(StateError('boom'), stackTrace: stack);
 
-      expect(mockPlatform.capturedErrors, hasLength(1));
-      final e = mockPlatform.capturedErrors.single;
+      expect(fakePlatform.capturedErrors, hasLength(1));
+      final e = fakePlatform.capturedErrors.single;
       expect(e['event'], 'manualCapture');
       expect(e['message'], contains('Bad state: boom'));
       expect(e['stackTrace'], stack.toString());
@@ -168,14 +162,14 @@ void main() {
       );
 
       expect(
-        mockPlatform.capturedErrors.single['message'],
+        fakePlatform.capturedErrors.single['message'],
         'user pressed Force error',
       );
     });
 
     test('is a no-op before initialize()', () async {
       await reporter.captureException(Exception('x'));
-      expect(mockPlatform.capturedErrors, isEmpty);
+      expect(fakePlatform.capturedErrors, isEmpty);
     });
   });
 
@@ -183,23 +177,23 @@ void main() {
     test('setUserId reaches the platform', () async {
       await reporter.initialize(configFor());
       await reporter.setUserId('u-1');
-      expect(mockPlatform.lastUserId, 'u-1');
+      expect(fakePlatform.lastUserId, 'u-1');
     });
 
     test('setUserId is a no-op before initialize()', () async {
       await reporter.setUserId('u-1');
-      expect(mockPlatform.lastUserId, isNull);
+      expect(fakePlatform.lastUserId, isNull);
     });
 
     test('flushPending reaches the platform', () async {
       await reporter.initialize(configFor());
       await reporter.flushPending();
-      expect(mockPlatform.flushCalls, 1);
+      expect(fakePlatform.flushCalls, 1);
     });
 
     test('flushPending is a no-op before initialize()', () async {
       await reporter.flushPending();
-      expect(mockPlatform.flushCalls, 0);
+      expect(fakePlatform.flushCalls, 0);
     });
   });
 
@@ -219,8 +213,8 @@ void main() {
 
       await Future<void>.delayed(Duration.zero);
 
-      expect(mockPlatform.capturedErrors, hasLength(1));
-      final e = mockPlatform.capturedErrors.single;
+      expect(fakePlatform.capturedErrors, hasLength(1));
+      final e = fakePlatform.capturedErrors.single;
       expect(e['event'], 'flutterError');
       expect(e['library'], 'rendering');
       expect(e['message'], contains('flutter-fail'));

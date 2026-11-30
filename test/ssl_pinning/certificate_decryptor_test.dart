@@ -133,6 +133,26 @@ void main() {
       );
     });
 
+    test('rejects a zero iteration count', () {
+      final encrypted = _encryptForTest(_testPem, _passphrase);
+      encrypted.setRange(5, 9, [0, 0, 0, 0]);
+      expect(
+        () => CertificateDecryptor.decrypt(encrypted, _passphrase),
+        throwsA(isA<RaspException>()),
+      );
+    });
+
+    test('rejects an oversized iteration count without deriving', () {
+      final encrypted = _encryptForTest(_testPem, _passphrase);
+      encrypted.setRange(5, 9, [0xFF, 0xFF, 0xFF, 0xFF]);
+      final watch = Stopwatch()..start();
+      expect(
+        () => CertificateDecryptor.decrypt(encrypted, _passphrase),
+        throwsA(isA<RaspException>()),
+      );
+      expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
+    });
+
     test('works with different iteration counts', () {
       for (final iterations in [1000, 5000, 10000]) {
         final encrypted = _encryptForTest(

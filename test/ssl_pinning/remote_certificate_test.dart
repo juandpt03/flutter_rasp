@@ -3,8 +3,9 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_rasp/flutter_rasp.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/fakes/fake_secure_storage.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -31,10 +32,10 @@ void main() {
     url: Uri.parse('https://cdn.example.com/cert.pem'),
   );
 
-  late _FakeSecureStorage fakeStorage;
+  late FakeSecureStorage fakeStorage;
 
   setUp(() {
-    fakeStorage = _FakeSecureStorage();
+    fakeStorage = FakeSecureStorage();
     CertificateStore.storage = fakeStorage;
     SslPinningClient.invalidateCache();
     SslPinningClient.debugFetchOverride = null;
@@ -50,6 +51,24 @@ void main() {
     test('validate() rejects non-http(s) url', () {
       final bad = RemoteCertificateConfig(url: Uri.parse('ftp://x/cert.pem'));
       expect(bad.validate, throwsArgumentError);
+    });
+
+    test('validate() rejects a plain certificate over http', () {
+      final bad = RemoteCertificateConfig(url: Uri.parse('http://x/cert.pem'));
+      expect(bad.validate, throwsArgumentError);
+    });
+
+    test('validate() rejects an extensionless plain endpoint over http', () {
+      final bad = RemoteCertificateConfig(url: Uri.parse('http://x/cert'));
+      expect(bad.validate, throwsArgumentError);
+    });
+
+    test('validate() accepts an encrypted certificate over http', () {
+      final encrypted = RemoteCertificateConfig(
+        url: Uri.parse('http://10.0.2.2:8787/cert.enc'),
+        passphrase: 'secret',
+      );
+      expect(encrypted.validate, returnsNormally);
     });
 
     test('validate() rejects non-positive timeout', () {
@@ -201,53 +220,4 @@ void main() {
       );
     });
   });
-}
-
-/// In-memory [FlutterSecureStorage] fake.
-class _FakeSecureStorage extends FlutterSecureStorage {
-  final Map<String, String> values = {};
-
-  @override
-  Future<void> write({
-    required String key,
-    required String? value,
-    AppleOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    AppleOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async {
-    if (value == null) {
-      values.remove(key);
-    } else {
-      values[key] = value;
-    }
-  }
-
-  @override
-  Future<String?> read({
-    required String key,
-    AppleOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    AppleOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async {
-    return values[key];
-  }
-
-  @override
-  Future<void> delete({
-    required String key,
-    AppleOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    AppleOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async {
-    values.remove(key);
-  }
 }

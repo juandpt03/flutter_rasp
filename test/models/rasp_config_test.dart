@@ -32,6 +32,23 @@ void main() {
       );
     });
 
+    test('monitors exit threats missing from enabledThreats', () {
+      const config = RaspConfig(
+        enabledThreats: {Threat.vpn},
+        policy: ThreatPolicy(exitThreats: {Threat.root, Threat.hook}),
+      );
+      final threats = config.toMap()['enabledThreats'] as List;
+
+      expect(threats, unorderedEquals(['vpn', 'root', 'hook']));
+    });
+
+    test('empty enabledThreats still monitors every active threat', () {
+      const config = RaspConfig(policy: ThreatPolicy.high);
+      final threats = config.toMap()['enabledThreats'] as List;
+
+      expect(threats.length, Threat.active.length);
+    });
+
     test('interval clamps below 1 second', () {
       const config = RaspConfig(
         monitoringInterval: Duration(milliseconds: 500),
