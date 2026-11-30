@@ -27,6 +27,10 @@ class FlutterRasp {
   RaspConfig? _config;
   ThreatCallback? _threatCallback;
 
+  /// Reporter config started by [initialize], so [dispose] can tear
+  /// down only the reporter it owns.
+  ReporterConfig? _ownedReporter;
+
   bool get isInitialized => _config != null;
 
   /// Starts real-time threat monitoring. Provide at least one of
@@ -46,9 +50,11 @@ class FlutterRasp {
     }
     if (reporter != null) {
       await RaspReporter.instance.initialize(reporter);
+      _ownedReporter = reporter;
     }
     try {
       config.validate();
+      _warnIfRepackagingUnconfigured(config);
       _config = config;
       _threatCallback = threatCallback;
       // Listen before starting so the first scan's threats can't be
@@ -97,6 +103,7 @@ class FlutterRasp {
           await RaspReporter.instance.dispose();
         } catch (_) {}
       }
+      _ownedReporter = null;
       rethrow;
     }
   }
@@ -171,13 +178,23 @@ class FlutterRasp {
     return _platform.isScreenCaptureBlocked();
   }
 
-  /// Stops monitoring and releases all resources.
+  /// Stops monitoring and releases all resources, including the
+  /// reporter started by [initialize].
   Future<void> dispose() async {
     _subscription?.cancel();
     _subscription = null;
     _config = null;
     _threatCallback = null;
-    await _platform.stopMonitoring();
+    final ownedReporter = _ownedReporter;
+    _ownedReporter = null;
+    try {
+      await _platform.stopMonitoring();
+    } finally {
+      if (ownedReporter != null &&
+          identical(RaspReporter.instance.config, ownedReporter)) {
+        await RaspReporter.instance.dispose();
+      }
+    }
   }
 
   @visibleForTesting
@@ -186,6 +203,27 @@ class FlutterRasp {
     _subscription = null;
     _config = null;
     _threatCallback = null;
+    _ownedReporter = null;
+  }
+
+  /// Android verifies the APK signature only against
+  /// `AndroidRaspConfig.signingCertHashes`; without them the repackaging
+  /// check can't run. Warn in debug builds so it isn't missed.
+  void _warnIfRepackagingUnconfigured(RaspConfig config) {
+    if (!kDebugMode || defaultTargetPlatform != TargetPlatform.android) {
+      return;
+    }
+    final monitored =
+        config.enabledThreats.isEmpty ||
+        config.enabledThreats.contains(Threat.repackaging) ||
+        config.policy.exitThreats.contains(Threat.repackaging);
+    if (monitored && config.androidConfig == null) {
+      debugPrint(
+        'flutter_rasp: repackaging detection is inactive on Android because '
+        'RaspConfig.androidConfig is not set. Provide '
+        'AndroidRaspConfig(signingCertHashes: [...]) to enable it.',
+      );
+    }
   }
 
   void _ensureInitialized() {

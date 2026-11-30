@@ -10,6 +10,9 @@ import 'threat_policy.dart';
 /// the monitoring interval, and platform-specific settings.
 class RaspConfig {
   /// An empty set enables all threats.
+  ///
+  /// Threats in [ThreatPolicy.exitThreats] are always monitored, even
+  /// when they are not listed here, so the policy is always enforced.
   final Set<Threat> enabledThreats;
 
   final ThreatPolicy policy;
@@ -35,7 +38,9 @@ class RaspConfig {
 
   Set<Threat> get _resolvedThreats => enabledThreats.isEmpty
       ? Threat.active
-      : enabledThreats.intersection(Threat.active);
+      : enabledThreats
+            .union(policy.exitThreats)
+            .intersection(Threat.active);
 
   void validate() {
     if (androidConfig != null) ConfigVerifier.verifyAndroid(androidConfig!);

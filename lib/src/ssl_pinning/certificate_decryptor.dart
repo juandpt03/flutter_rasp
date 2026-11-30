@@ -18,10 +18,21 @@ class CertificateDecryptor {
   static const _keyLen = 32;
   static const _headerSize = 4 + 1 + 4 + _saltLen + _ivLen;
 
+  /// Upper bound for the PBKDF2 iteration count read from the header.
+  /// Far above what the Certificate Encryptor produces, but low enough
+  /// that a tampered header can't stall decryption for hours.
+  static const maxIterations = 10000000;
+
   static Uint8List decrypt(Uint8List data, String passphrase) {
     _validateHeader(data);
 
     final iterations = _readUint32BE(data, 5);
+    if (iterations < 1 || iterations > maxIterations) {
+      throw RaspException.invalidEncryptedCertificate(
+        'Unsupported PBKDF2 iteration count: $iterations '
+        '(expected 1 to $maxIterations).',
+      );
+    }
     final salt = Uint8List.sublistView(data, 9, 9 + _saltLen);
     final iv = Uint8List.sublistView(data, _headerSize - _ivLen, _headerSize);
     final ciphertextWithTag = Uint8List.sublistView(data, _headerSize);

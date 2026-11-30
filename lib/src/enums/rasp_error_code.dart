@@ -64,6 +64,7 @@ enum RaspErrorCode {
     'EMPTY_BUNDLE_IDS': emptyBundleIds,
     'EMPTY_TEAM_ID': emptyTeamId,
     'INVALID_HASH_FORMAT': invalidHashFormat,
+    'INVALID_CERTIFICATE_FORMAT': invalidCertificateFormat,
   };
 
   static RaspErrorCode fromNativeCode(String code) =>

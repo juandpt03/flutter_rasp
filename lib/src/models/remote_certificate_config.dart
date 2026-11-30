@@ -5,6 +5,11 @@ import '../extensions/file_path_ext.dart';
 ///
 /// The certificate format depends on the file and [passphrase]: plain PEM
 /// when [passphrase] is `null`, encrypted (`.enc`) when provided.
+///
+/// Plain certificates require an `https` [url] and are trusted through the
+/// device's certificate store, so a CA installed on the device can still
+/// replace them. Prefer encrypted certificates: they are authenticated with
+/// your passphrase and can't be forged in transit.
 class RemoteCertificateConfig {
   /// Endpoint that serves the certificate.
   final Uri url;
@@ -31,6 +36,16 @@ class RemoteCertificateConfig {
     if (url.scheme != 'https' && url.scheme != 'http') {
       throw ArgumentError(
         'Certificate endpoint must use http or https. Got: $url',
+      );
+    }
+    // A plain PEM has no integrity protection of its own: over http
+    // anyone on the network could replace the pinned certificate.
+    // Encrypted certificates are authenticated (AES-GCM), so http is
+    // still accepted for them.
+    if (!isEncrypted && url.scheme != 'https') {
+      throw ArgumentError(
+        'Plain certificates must be downloaded over https. Got: $url. '
+        'Use https or an encrypted (.enc) certificate with a passphrase.',
       );
     }
     if (timeout <= Duration.zero) {
