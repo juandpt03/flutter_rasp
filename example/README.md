@@ -6,8 +6,8 @@ A local Dart backend receives reports and serves the certificate fixtures.
 
 ## Requirements
 
-- Flutter 3.47+ and Dart 3.13+.
-- Android builds use AGP 9.0.1, Gradle 9.1.0, Kotlin 2.3.20, and JDK 17+.
+- Flutter 3.50+ and Dart 3.14+.
+- Android builds use AGP 9.3.1, Gradle 9.5.0, Kotlin 2.4.20, and JDK 17+.
 - An Android device/emulator supported by your Flutter SDK, or an iOS 15+
   device/simulator. Building iOS requires macOS and Xcode.
 - A device and development computer that can reach each other over the network.
@@ -99,8 +99,8 @@ identifiers when adapting it for production.
 
 ## Release version
 
-The example uses `7.2.0+1`: Android and iOS read the app version from
-`pubspec.yaml`. The plugin and the bundled native core artifacts use `7.2.0`.
+The example uses `7.3.0+1`: Android and iOS read the app version from
+`pubspec.yaml`. The plugin and the bundled native core artifacts use `7.3.0`.
 The native build script reads the release version from the plugin pubspec so
 future AAR and XCFramework builds stay aligned.
 

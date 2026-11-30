@@ -1,15 +1,15 @@
 group = "com.juandpt.flutter_rasp"
-version = "7.2.0"
+version = "7.3.0"
 
 buildscript {
-    val kotlinVersion = "2.3.20"
+    val kotlinVersion = "2.4.20"
     repositories {
         google()
         mavenCentral()
     }
 
     dependencies {
-        classpath("com.android.tools.build:gradle:9.0.1")
+        classpath("com.android.tools.build:gradle:9.3.1")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
     }
 }
@@ -74,7 +74,7 @@ android {
 }
 
 dependencies {
-    api("com.juandpt:flutter_rasp_core:7.2.0")
+    api("com.juandpt:flutter_rasp_core:7.3.0")
     testImplementation("org.jetbrains.kotlin:kotlin-test")
     testImplementation("org.mockito:mockito-core:5.0.0")
 }

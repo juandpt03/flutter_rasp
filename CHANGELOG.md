@@ -1,3 +1,11 @@
+## 7.3.0
+
+- Require Flutter 3.50+ and Dart 3.14+ for the plugin and the example.
+- Upgrade Android builds to AGP 9.3.1, Gradle 9.5.0, and Kotlin 2.4.20.
+- Rebuild the native core artifacts with the new toolchain; plugin, example,
+  and native core are aligned on version `7.3.0`.
+- Update Pigeon to `^30.0.4` and the example's `material_ui` to `^1.11.1`.
+
 ## 7.2.0
 
 - Migrate the plugin and example to built-in Kotlin; require Dart 3.12+.

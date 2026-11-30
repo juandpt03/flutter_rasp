@@ -1,6 +1,6 @@
 name: flutter_rasp
 description: "RASP plugin for Flutter. Detect root, jailbreak, emulators, debuggers, hooks, repackaging, VPN, SSL pinning, and more."
-version: 7.2.0
+version: 7.3.0
 homepage: https://juandpt.dev
 repository: https://github.com/juandpt03/flutter_rasp
 issue_tracker: https://github.com/juandpt03/flutter_rasp/issues
@@ -12,8 +12,8 @@ topics:
   - flutter-plugin
 
 environment:
-  sdk: ^3.12.0
-  flutter: '>=3.44.0'
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
 
 dependencies:
   flutter:

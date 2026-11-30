@@ -1,1 +1,1 @@
-rootProject.name = 'flutter_rasp'
+rootProject.name = "flutter_rasp"

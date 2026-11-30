@@ -28,12 +28,12 @@ runtime tampering and ships every event to your own backend.
 | iOS      | 15.0    |
 
 iOS dependencies use Swift Package Manager exclusively; CocoaPods is no longer
-supported. Use Flutter 3.44+ with Swift Package Manager enabled. The example
-requires Flutter 3.47+ and uses the standalone `material_ui` package.
+supported. Use Flutter 3.50+ (Dart 3.14+) with Swift Package Manager enabled. The
+example uses the standalone `material_ui` package.
 
 ```yaml
 dependencies:
-  flutter_rasp: ^7.2.0
+  flutter_rasp: ^7.3.0
 ```
 
 ---
