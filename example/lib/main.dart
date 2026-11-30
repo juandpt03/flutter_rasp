@@ -49,8 +49,8 @@ Future<void> _initSecurity() async {
         ],
       ),
       iosConfig: IosRaspConfig(
-        teamId: 'A1B2C3D4E5',
-        bundleIds: ['com.example.flutterRaspExample'],
+        teamId: 'MY7L634927',
+        bundleIds: ['com.juandpt.flutterRaspExample'],
       ),
     ),
     onThreatDetected: rasp.updateThreats,

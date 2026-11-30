@@ -14,6 +14,8 @@ import com.juandpt.flutter_rasp_core.reporter.collectors.DeviceMetadataCollector
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
+import java.security.cert.CertificateException
+import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.ScheduledFuture
@@ -36,6 +38,13 @@ class FlutterRaspPlugin : FlutterPlugin, FlutterRaspHostApi, ActivityAware {
     @Volatile private var exitThreats: List<String> = emptyList()
     @Volatile private var monitoringActive = false
 
+    // Reporter init/dispose can wait on in-flight HTTP work, so they run
+    // off the main thread; one thread keeps them in call order.
+    private val reporterLifecycle: ExecutorService =
+        Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, "flutter-rasp-reporter-lifecycle").apply { isDaemon = true }
+        }
+
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         applicationContext = binding.applicationContext
         FlutterRaspHostApi.setUp(binding.binaryMessenger, this)
@@ -49,6 +58,7 @@ class FlutterRaspPlugin : FlutterPlugin, FlutterRaspHostApi, ActivityAware {
         enabledThreats = null
         exitThreats = emptyList()
         applicationContext = null
+        reporterLifecycle.shutdown()
     }
 
 
@@ -136,18 +146,32 @@ class FlutterRaspPlugin : FlutterPlugin, FlutterRaspHostApi, ActivityAware {
             callback(noContextFailure())
             return
         }
-        try {
-            Reporter.init(context, config.toCoreConfig())
-            callback(Result.success(Unit))
-        } catch (e: Throwable) {
-            Log.w(TAG, "initReporter failed: ${e.message}")
-            callback(Result.failure(e))
+        val coreConfig = config.toCoreConfig()
+        reporterLifecycle.execute {
+            val result = try {
+                Reporter.init(context, coreConfig)
+                Result.success(Unit)
+            } catch (e: CertificateException) {
+                Result.failure(
+                    FlutterError(
+                        "INVALID_CERTIFICATE_FORMAT",
+                        "pinnedCertPem does not contain a valid certificate.",
+                        null,
+                    ),
+                )
+            } catch (e: Throwable) {
+                Log.w(TAG, "initReporter failed: ${e.message}")
+                Result.failure(e)
+            }
+            mainHandler.post { callback(result) }
         }
     }
 
     override fun disposeReporter(callback: (Result<Unit>) -> Unit) {
-        Reporter.dispose()
-        callback(Result.success(Unit))
+        reporterLifecycle.execute {
+            Reporter.dispose()
+            mainHandler.post { callback(Result.success(Unit)) }
+        }
     }
 
     override fun addBreadcrumb(
@@ -190,6 +214,7 @@ class FlutterRaspPlugin : FlutterPlugin, FlutterRaspHostApi, ActivityAware {
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
         activity = binding.activity
+        reapplyScreenCaptureBlock(binding.activity)
     }
 
     override fun onDetachedFromActivityForConfigChanges() {
@@ -198,6 +223,14 @@ class FlutterRaspPlugin : FlutterPlugin, FlutterRaspHostApi, ActivityAware {
 
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) {
         activity = binding.activity
+        reapplyScreenCaptureBlock(binding.activity)
+    }
+
+    // A recreated Activity has a new window without FLAG_SECURE.
+    private fun reapplyScreenCaptureBlock(newActivity: Activity) {
+        if (screenCaptureManager.isBlocked()) {
+            screenCaptureManager.block(newActivity, true)
+        }
     }
 
     override fun onDetachedFromActivity() {
@@ -246,7 +279,13 @@ class FlutterRaspPlugin : FlutterPlugin, FlutterRaspHostApi, ActivityAware {
         }, 0L, intervalMs, TimeUnit.MILLISECONDS)
     }
 
+    // Debuggable builds only: in release the log would tell an attacker
+    // which check fired.
     private fun logTermination(detected: List<String>, matched: List<String>) {
+        val debuggable = applicationContext?.applicationInfo?.flags?.let {
+            it and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
+        } ?: false
+        if (!debuggable) return
         val separator = "!".repeat(60)
         Log.e(TAG, separator)
         Log.e(TAG, "  FLUTTER RASP — SECURITY VIOLATION DETECTED")

@@ -48,7 +48,7 @@ public enum NetworkInfoCollector {
   public static var shared: FlutterRaspCore::Reporter? {
     get
   }
-  public static func initShared(config: FlutterRaspCore::ReporterConfig)
+  public static func initShared(config: FlutterRaspCore::ReporterConfig) throws
   public static func disposeShared()
   final public func setUserId(_ id: Swift::String?)
   final public func setActivePolicy(exitThreats: [Swift::String])
@@ -108,3 +108,13 @@ public struct NetworkInfo {
   public let mcc: Swift::String?
   public let mnc: Swift::String?
 }
+public enum ReporterError : Swift::Error {
+  case invalidPinnedCertificate
+  public static func == (a: FlutterRaspCore::ReporterError, b: FlutterRaspCore::ReporterError) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+extension FlutterRaspCore::ReporterError : Swift::Equatable {}
+extension FlutterRaspCore::ReporterError : Swift::Hashable {}

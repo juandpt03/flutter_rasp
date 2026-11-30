@@ -189,6 +189,10 @@ final remoteConfig = RemoteCertificateConfig(
 await SslPinningClient.downloadCertificate(remoteConfig);
 ```
 
+Plain certificates must be served over `https`. Prefer encrypted ones:
+they can't be replaced in transit, even by a certificate authority
+installed on the device.
+
 **3. Use the downloaded certificate** — synchronous, no network:
 
 ```dart
@@ -197,7 +201,9 @@ final client = SslPinningClient.createRemoteHttpClient(remoteConfig);
 
 `cachedPem(config)` / `cachedRemotePem(remoteConfig)` return the
 resolved PEM after initialization — forward to the reporter's
-`pinnedCertPem` to reuse the same cert.
+`pinnedCertPem` to reuse the same cert. Every certificate in it is
+pinned; a `pinnedCertPem` without a valid certificate makes
+`initialize` throw instead of reporting without pinning.
 
 ---
 

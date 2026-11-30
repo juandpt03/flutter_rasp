@@ -123,8 +123,16 @@ public class FlutterRaspPlugin: NSObject, FlutterPlugin, FlutterRaspHostApi {
             captureDetectedThreats: config.captureDetectedThreats,
             userId: config.userId
         )
-        Reporter.initShared(config: coreConfig)
-        completion(.success(()))
+        do {
+            try Reporter.initShared(config: coreConfig)
+            completion(.success(()))
+        } catch {
+            completion(.failure(PigeonError(
+                code: "INVALID_CERTIFICATE_FORMAT",
+                message: "pinnedCertPem does not contain a valid certificate.",
+                details: nil
+            )))
+        }
     }
 
     func disposeReporter(completion: @escaping (Result<Void, Error>) -> Void) {
@@ -175,7 +183,10 @@ public class FlutterRaspPlugin: NSObject, FlutterPlugin, FlutterRaspHostApi {
         DetectorRegistry.shared.configure(teamId: config.teamId, bundleIds: config.bundleIds)
     }
 
+    /// Debug builds only: in release the log would tell an attacker which
+    /// check fired.
     private func logTermination(detected: [String], matched: [String]) {
+        #if DEBUG
         let separator = String(repeating: "!", count: 60)
         NSLog("[FlutterRASP] %@", separator)
         NSLog("[FlutterRASP]   FLUTTER RASP — SECURITY VIOLATION DETECTED")
@@ -184,6 +195,7 @@ public class FlutterRaspPlugin: NSObject, FlutterPlugin, FlutterRaspHostApi {
         NSLog("[FlutterRASP]   Policy violation : %@", matched.map { $0.uppercased() }.joined(separator: ", "))
         NSLog("[FlutterRASP]   Action           : TERMINATING APP")
         NSLog("[FlutterRASP] %@", separator)
+        #endif
     }
 
     private func terminateApp(matchedExitThreats: [String]) {

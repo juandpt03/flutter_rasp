@@ -6,6 +6,38 @@
   and native core are aligned on version `7.3.0`.
 - Update Pigeon to `^30.0.4` and the example's `material_ui` to `^1.11.1`.
 
+### Security and bug fixes
+
+- **iOS repackaging check now compares the bundle ID and team ID.** The
+  values configured in `IosRaspConfig` were never compared. Builds
+  signed by Apple (App Store, TestFlight) are unaffected; development, ad
+  hoc, enterprise and re-signed builds are now checked, so make sure
+  `teamId` and `bundleIds` match every build you ship.
+- The threats in `ThreatPolicy.exitThreats` are always monitored, even when
+  they are missing from `RaspConfig.enabledThreats`, so the policy you
+  configure is always enforced.
+- Plain remote certificates must be downloaded over `https`; encrypted
+  certificates can still use `http`.
+- Encrypted certificates with an out-of-range PBKDF2 iteration count are
+  rejected instead of stalling decryption.
+- The reporter pins every certificate in `pinnedCertPem` (chains and
+  several concatenated files). A `pinnedCertPem` without a valid
+  certificate now fails with `RaspErrorCode.invalidCertificateFormat` on
+  both platforms, instead of reporting without pinning on iOS.
+- `FlutterRasp.dispose()` also disposes the reporter started by
+  `initialize(reporter:)`, so initializing again no longer throws.
+- Queued reports are delivered as soon as the endpoint is reachable again,
+  instead of waiting for the next launch.
+- Screen-capture blocking is re-applied when Android recreates the
+  Activity, and `isScreenCaptureBlocked()` only returns `true` once the
+  protection is in place on iOS.
+- Fixed a possible iOS crash when the reporter was disposed while
+  delivering queued reports.
+- Reporter setup no longer blocks the Android main thread.
+- Termination logs are only written in debug builds.
+- In debug builds, a warning is printed when Android repackaging detection
+  has no signing hashes configured.
+
 ## 7.2.0
 
 - Migrate the plugin and example to built-in Kotlin; require Dart 3.12+.

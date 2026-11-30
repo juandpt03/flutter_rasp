@@ -33,8 +33,10 @@ class ReporterConfig {
   /// `HMAC-SHA256` and forwarded as `X-Rasp-Signature` (hex).
   final String? hmacKey;
 
-  /// Raw PEM bytes for SSL pinning. When `null`, the native HTTP
-  /// client falls back to system TLS validation (no pinning).
+  /// Raw PEM bytes for SSL pinning; every certificate in it is pinned.
+  /// When `null`, the native HTTP client uses system TLS validation (no
+  /// pinning). A PEM without any valid certificate makes initialization
+  /// throw `RaspException` with `invalidCertificateFormat`.
   final Uint8List? pinnedCertPem;
 
   /// Maximum time the native worker thread waits for the exit report
