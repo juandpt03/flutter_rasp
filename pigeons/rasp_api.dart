@@ -143,41 +143,41 @@ class CaptureErrorMessage {
 @HostApi()
 abstract class FlutterRaspHostApi {
   // Threat monitoring
-  @async
+  @asyncCallback
   void startMonitoring(RaspConfigMessage config);
 
-  @async
+  @asyncCallback
   void stopMonitoring();
 
-  @async
+  @asyncCallback
   bool checkThreat(String threatName);
 
-  @async
+  @asyncCallback
   ScanResultMessage scanAll(List<String> enabledThreats);
 
-  @async
+  @asyncCallback
   void blockScreenCapture(bool enabled);
 
-  @async
+  @asyncCallback
   bool isScreenCaptureBlocked();
 
   // Reporter — everything lives natively in flutter_rasp_core
-  @async
+  @asyncCallback
   void initReporter(ReporterConfigMessage config);
 
-  @async
+  @asyncCallback
   void disposeReporter();
 
-  @async
+  @asyncCallback
   void addBreadcrumb(BreadcrumbMessage breadcrumb);
 
-  @async
+  @asyncCallback
   void captureError(CaptureErrorMessage error);
 
-  @async
+  @asyncCallback
   void setReporterUserId(String? userId);
 
-  @async
+  @asyncCallback
   void flushReporter();
 }
 
@@ -190,5 +190,6 @@ abstract class FlutterRaspFlutterApi {
   /// Fired by native each time the monitoring loop spots one or more
   /// non-exit threats. Used by `FlutterRasp.onThreatDetected` and the
   /// per-threat `ThreatCallback`.
+  @asyncCallback
   void onThreatsDetected(List<String> threats);
 }

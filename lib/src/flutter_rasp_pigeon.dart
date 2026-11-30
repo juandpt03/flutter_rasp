@@ -133,7 +133,7 @@ class PigeonFlutterRasp extends FlutterRaspPlatform
   Future<void> flushReporter() => _call(() => _hostApi.flushReporter());
 
   @override
-  void onThreatsDetected(List<String> threats) {
+  Future<void> onThreatsDetected(List<String> threats) async {
     _threatController.add(threats);
   }
 
