@@ -115,6 +115,16 @@ void main() {
         expect(allTrue.isDeviceBindingCompromised, isTrue);
         expect(allFalse.isDeviceBindingCompromised, isFalse);
       });
+
+      test('isScreenRecorded', () {
+        expect(allTrue.isScreenRecorded, isTrue);
+        expect(allFalse.isScreenRecorded, isFalse);
+      });
+
+      test('hasUntrustedAccessibility', () {
+        expect(allTrue.hasUntrustedAccessibility, isTrue);
+        expect(allFalse.hasUntrustedAccessibility, isFalse);
+      });
     });
 
     test('getter defaults to false for missing threat', () {

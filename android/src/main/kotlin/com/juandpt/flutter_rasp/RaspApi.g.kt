@@ -707,6 +707,7 @@ interface FlutterRaspHostApi {
   fun scanAll(enabledThreats: List<String>, callback: (Result<ScanResultMessage>) -> Unit)
   fun blockScreenCapture(enabled: Boolean, callback: (Result<Unit>) -> Unit)
   fun isScreenCaptureBlocked(callback: (Result<Boolean>) -> Unit)
+  fun blockOverlays(enabled: Boolean, callback: (Result<Unit>) -> Unit)
   fun initReporter(config: ReporterConfigMessage, callback: (Result<Unit>) -> Unit)
   fun disposeReporter(callback: (Result<Unit>) -> Unit)
   fun addBreadcrumb(breadcrumb: BreadcrumbMessage, callback: (Result<Unit>) -> Unit)
@@ -829,6 +830,25 @@ interface FlutterRaspHostApi {
               } else {
                 val data = result.getOrNull()
                 reply.reply(RaspApiPigeonUtils.wrapResult(data))
+              }
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.flutter_rasp.FlutterRaspHostApi.blockOverlays$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val enabledArg = args[0] as Boolean
+            api.blockOverlays(enabledArg) { result: Result<Unit> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(RaspApiPigeonUtils.wrapError(error))
+              } else {
+                reply.reply(RaspApiPigeonUtils.wrapResult(null))
               }
             }
           }

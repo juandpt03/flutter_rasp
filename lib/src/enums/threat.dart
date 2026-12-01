@@ -48,7 +48,9 @@ enum Threat {
   /// Android only: system clock may be spoofed (auto-time disabled).
   timeSpoofing,
 
-  /// Android only: mock locations enabled or mock-location app detected.
+  /// Mock locations enabled or a mock-location app installed (Android), or
+  /// the last known location simulated by software (iOS 15+, only when the
+  /// app already uses location and has permission).
   locationSpoofing,
 
   /// Android only: app running in a cloned/dual-app environment.
@@ -65,6 +67,16 @@ enum Threat {
   /// apps that customize it (`android:allowBackup="false"` or restrictive
   /// `dataExtractionRules`) may not report this threat.
   deviceBinding,
+
+  /// The screen is being recorded, mirrored or captured (iOS, and
+  /// Android 15+). Pair it with `FlutterRasp.blockScreenCapture` to hide
+  /// sensitive content while it happens.
+  screenRecording,
+
+  /// Android only: an accessibility service is enabled from an app that is
+  /// neither part of the system nor installed from a trusted store. Banking
+  /// malware abuses accessibility to read the screen and act for the user.
+  untrustedAccessibility,
 
   undefined;
 

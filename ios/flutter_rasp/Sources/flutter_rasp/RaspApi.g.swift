@@ -692,6 +692,7 @@ protocol FlutterRaspHostApi {
   func scanAll(enabledThreats: [String], completion: @escaping (Result<ScanResultMessage, Error>) -> Void)
   func blockScreenCapture(enabled: Bool, completion: @escaping (Result<Void, Error>) -> Void)
   func isScreenCaptureBlocked(completion: @escaping (Result<Bool, Error>) -> Void)
+  func blockOverlays(enabled: Bool, completion: @escaping (Result<Void, Error>) -> Void)
   func initReporter(config: ReporterConfigMessage, completion: @escaping (Result<Void, Error>) -> Void)
   func disposeReporter(completion: @escaping (Result<Void, Error>) -> Void)
   func addBreadcrumb(breadcrumb: BreadcrumbMessage, completion: @escaping (Result<Void, Error>) -> Void)
@@ -803,6 +804,23 @@ class FlutterRaspHostApiSetup {
       }
     } else {
       isScreenCaptureBlockedChannel.setMessageHandler(nil)
+    }
+    let blockOverlaysChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.flutter_rasp.FlutterRaspHostApi.blockOverlays\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      blockOverlaysChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let enabledArg = args[0] as! Bool
+        api.blockOverlays(enabled: enabledArg) { result in
+          switch result {
+          case .success:
+            reply(wrapResult(nil))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      blockOverlaysChannel.setMessageHandler(nil)
     }
     let initReporterChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.flutter_rasp.FlutterRaspHostApi.initReporter\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {

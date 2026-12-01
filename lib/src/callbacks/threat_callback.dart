@@ -28,6 +28,8 @@ class ThreatCallback {
     this.onLocationSpoofing,
     this.onMultiInstance,
     this.onDeviceBinding,
+    this.onScreenRecording,
+    this.onUntrustedAccessibility,
   });
 
   final VoidCallback? onRoot;
@@ -46,4 +48,6 @@ class ThreatCallback {
   final VoidCallback? onLocationSpoofing;
   final VoidCallback? onMultiInstance;
   final VoidCallback? onDeviceBinding;
+  final VoidCallback? onScreenRecording;
+  final VoidCallback? onUntrustedAccessibility;
 }

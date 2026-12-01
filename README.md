@@ -11,11 +11,12 @@ runtime tampering and ships every event to your own backend.
 
 ## Features
 
-- Threat detection (16 threats including root/jailbreak, hooks,
-  debugger, repackaging, untrusted install, emulator, VPN…).
+- Threat detection (18 threats including root/jailbreak, hooks,
+  debugger, repackaging, untrusted install, screen recording,
+  accessibility malware, emulator, VPN…).
 - Real-time monitoring with native-level termination when a
   configured threat fires.
-- Screen capture protection.
+- Screen capture and overlay (tapjacking) protection.
 - SSL certificate pinning (plain `.pem`, encrypted `.enc`, or a
   remote certificate downloaded from your endpoint and kept in
   secure storage).
@@ -35,32 +36,44 @@ example uses the standalone `material_ui` package.
 
 ```yaml
 dependencies:
-  flutter_rasp: ^7.3.0
+  flutter_rasp: ^7.4.0
 ```
 
 ---
 
 ## Threat detection
 
-| Threat                 | Android | iOS |
-| ---------------------- | :-----: | :-: |
-| Root / Jailbreak       |   ✅    | ✅  |
-| Emulator / Simulator   |   ✅    | ✅  |
-| Debugger               |   ✅    | ✅  |
-| Hooks (Frida / Xposed) |   ✅    | ✅  |
-| Repackaging            |   ✅    | ✅  |
-| Trusted install        |   ✅    | ✅  |
-| VPN                    |   ✅    | ✅  |
-| Device passcode        |   ✅    | ✅  |
-| Secure hardware        |   ✅    | ✅  |
-| Device binding         |   ✅    | ✅  |
-| Screen capture block   |   ✅    | ✅  |
-| Developer mode         |   ✅    |  —  |
-| ADB enabled            |   ✅    |  —  |
-| Obfuscation            |   ✅    |  —  |
-| Time spoofing          |   ✅    |  —  |
-| Location spoofing      |   ✅    |  —  |
-| Multi-instance         |   ✅    |  —  |
+| Threat                  | Android | iOS |
+| ----------------------- | :-----: | :-: |
+| Root / Jailbreak        |    ✅    |  ✅  |
+| Emulator / Simulator    |    ✅    |  ✅  |
+| Debugger                |    ✅    |  ✅  |
+| Hooks (Frida / Xposed)  |    ✅    |  ✅  |
+| Repackaging             |    ✅    |  ✅  |
+| Trusted install         |    ✅    |  ✅  |
+| VPN                     |    ✅    |  ✅  |
+| Device passcode         |    ✅    |  ✅  |
+| Secure hardware         |    ✅    |  ✅  |
+| Device binding          |    ✅    |  ✅  |
+| Screen capture block    |    ✅    |  ✅  |
+| Screen recording        |    ✅¹   |  ✅  |
+| Location spoofing       |    ✅    |  ✅² |
+| Developer mode          |    ✅    |  —  |
+| ADB enabled             |    ✅    |  —  |
+| Obfuscation             |    ✅    |  —  |
+| Time spoofing           |    ✅    |  —  |
+| Multi-instance          |    ✅    |  —  |
+| Untrusted accessibility |    ✅    |  —  |
+| Overlay block           |    ✅³   |  —  |
+
+¹ Android 15+. ² Only when the app already uses location and has
+permission; the plugin never requests it. ³ Android 12+.
+
+**Untrusted accessibility** (`Threat.untrustedAccessibility`) fires when an
+accessibility service is enabled from an app that is neither part of the
+system nor installed from a trusted store — the way banking malware reads
+the screen and taps for the user. Screen readers, password managers and
+automation apps from a store don't trigger it.
 
 **Device binding** (`Threat.deviceBinding`) fires when the app is running
 with data that belongs to a different device (backup restore, device
@@ -153,11 +166,16 @@ if (result.isCompromised) print(result.detectedThreats);
 Or per-threat: `isRooted()`, `isEmulator()`, `isHooked()`,
 `isVpnConnected()`, etc. — one method per `Threat` value.
 
-### Screen capture protection
+### Screen capture and overlay protection
 
 ```dart
 await FlutterRasp.instance.blockScreenCapture(true);
+// Android 12+: hide other apps' windows drawn over yours (tapjacking).
+await FlutterRasp.instance.blockOverlays(true);
 ```
+
+`Threat.screenRecording` tells you when the screen is being recorded or
+mirrored, so you can hide sensitive content while it happens.
 
 ---
 

@@ -5,4 +5,16 @@
   <!-- Normal permission, auto-granted at install. Used by the reporter
        to label each event with the active network type and carrier. -->
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <!-- Normal permissions, auto-granted at install. Used by
+       Threat.screenRecording (Android 15+) and blockOverlays (Android 12+). -->
+  <uses-permission android:name="android.permission.DETECT_SCREEN_RECORDING" />
+  <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+  <!-- Makes apps that provide an accessibility service visible on
+       Android 11+, so Threat.untrustedAccessibility can read their
+       installer. Does not grant visibility of any other app. -->
+  <queries>
+    <intent>
+      <action android:name="android.accessibilityservice.AccessibilityService" />
+    </intent>
+  </queries>
 </manifest>

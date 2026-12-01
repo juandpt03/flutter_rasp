@@ -3,13 +3,13 @@ import 'package:flutter_rasp/flutter_rasp.dart';
 
 void main() {
   group('Threat', () {
-    test('has 17 values (16 active + undefined)', () {
-      expect(Threat.values.length, 17);
+    test('has 19 values (18 active + undefined)', () {
+      expect(Threat.values.length, 19);
     });
 
     test('active excludes undefined', () {
       expect(Threat.active, isNot(contains(Threat.undefined)));
-      expect(Threat.active.length, 16);
+      expect(Threat.active.length, 18);
     });
 
     test('active contains all threats', () {

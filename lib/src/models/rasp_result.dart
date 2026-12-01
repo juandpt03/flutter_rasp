@@ -53,6 +53,11 @@ class RaspResult {
 
   bool get isDeviceBindingCompromised => threats[Threat.deviceBinding] ?? false;
 
+  bool get isScreenRecorded => threats[Threat.screenRecording] ?? false;
+
+  bool get hasUntrustedAccessibility =>
+      threats[Threat.untrustedAccessibility] ?? false;
+
   @override
   String toString() => 'RaspResult(detected: $detectedThreats)';
 

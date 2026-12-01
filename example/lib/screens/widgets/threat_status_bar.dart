@@ -125,6 +125,8 @@ class ThreatStatusBar extends StatelessWidget {
       Threat.locationSpoofing => 'LOC',
       Threat.multiInstance => 'MULTI',
       Threat.deviceBinding => 'BIND',
+      Threat.screenRecording => 'REC',
+      Threat.untrustedAccessibility => 'A11Y',
       Threat.undefined => '???',
     };
   }
@@ -147,6 +149,8 @@ class ThreatStatusBar extends StatelessWidget {
       Threat.locationSpoofing => Icons.location_off,
       Threat.multiInstance => Icons.content_copy,
       Threat.deviceBinding => Icons.devices,
+      Threat.screenRecording => Icons.screen_share,
+      Threat.untrustedAccessibility => Icons.accessibility_new,
       Threat.undefined => Icons.help_outline,
     };
   }
@@ -169,6 +173,8 @@ class ThreatStatusBar extends StatelessWidget {
       Threat.locationSpoofing => 'Mock location detected',
       Threat.multiInstance => 'Cloned / dual-app environment',
       Threat.deviceBinding => 'App data moved to another device',
+      Threat.screenRecording => 'Screen recorded or mirrored',
+      Threat.untrustedAccessibility => 'Untrusted accessibility service',
       Threat.undefined => 'Unknown threat',
     };
   }

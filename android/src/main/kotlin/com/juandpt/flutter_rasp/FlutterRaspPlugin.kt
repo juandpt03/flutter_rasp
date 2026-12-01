@@ -5,7 +5,9 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import com.juandpt.flutter_rasp_core.DetectorRegistry
+import com.juandpt.flutter_rasp_core.OverlayProtection
 import com.juandpt.flutter_rasp_core.ScreenCaptureManager
+import com.juandpt.flutter_rasp_core.ScreenRecordingMonitor
 import com.juandpt.flutter_rasp_core.reporter.Reporter
 import com.juandpt.flutter_rasp_core.reporter.ReporterConfig
 import com.juandpt.flutter_rasp_core.reporter.collectors.AppMetadataCollector
@@ -31,6 +33,7 @@ class FlutterRaspPlugin : FlutterPlugin, FlutterRaspHostApi, ActivityAware {
     private var applicationContext: android.content.Context? = null
     @Volatile private var activity: Activity? = null
     private val screenCaptureManager = ScreenCaptureManager()
+    private val overlayProtection = OverlayProtection()
     private val mainHandler = Handler(Looper.getMainLooper())
     private var scheduledExecutor: ScheduledExecutorService? = null
     private var monitoringFuture: ScheduledFuture<*>? = null
@@ -136,6 +139,24 @@ class FlutterRaspPlugin : FlutterPlugin, FlutterRaspHostApi, ActivityAware {
         callback(Result.success(screenCaptureManager.isBlocked()))
     }
 
+    override fun blockOverlays(enabled: Boolean, callback: (Result<Unit>) -> Unit) {
+        val currentActivity = activity
+        if (currentActivity == null) {
+            callback(
+                Result.failure(
+                    FlutterError(
+                        "OVERLAY_NO_ACTIVITY",
+                        "No active Activity available to block overlays",
+                        null,
+                    ),
+                ),
+            )
+            return
+        }
+        overlayProtection.block(currentActivity, enabled)
+        callback(Result.success(Unit))
+    }
+
 
     override fun initReporter(
         config: ReporterConfigMessage,
@@ -213,27 +234,36 @@ class FlutterRaspPlugin : FlutterPlugin, FlutterRaspHostApi, ActivityAware {
 
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
-        activity = binding.activity
-        reapplyScreenCaptureBlock(binding.activity)
+        attachActivity(binding.activity)
     }
 
     override fun onDetachedFromActivityForConfigChanges() {
-        activity = null
+        detachActivity()
     }
 
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) {
-        activity = binding.activity
-        reapplyScreenCaptureBlock(binding.activity)
-    }
-
-    // A recreated Activity has a new window without FLAG_SECURE.
-    private fun reapplyScreenCaptureBlock(newActivity: Activity) {
-        if (screenCaptureManager.isBlocked()) {
-            screenCaptureManager.block(newActivity, true)
-        }
+        attachActivity(binding.activity)
     }
 
     override fun onDetachedFromActivity() {
+        detachActivity()
+    }
+
+    // A recreated Activity has a new window without FLAG_SECURE or the
+    // overlay protection, and a new screen-recording callback target.
+    private fun attachActivity(newActivity: Activity) {
+        activity = newActivity
+        if (screenCaptureManager.isBlocked()) {
+            screenCaptureManager.block(newActivity, true)
+        }
+        if (overlayProtection.isBlocked) {
+            overlayProtection.block(newActivity, true)
+        }
+        ScreenRecordingMonitor.attach(newActivity)
+    }
+
+    private fun detachActivity() {
+        ScreenRecordingMonitor.detach()
         activity = null
     }
 

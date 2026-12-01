@@ -205,7 +205,7 @@ void main() {
       expect(result.threats.containsKey(Threat.undefined), isFalse);
     });
 
-    /// Data-driven test for all 16 individual check methods.
+    /// Data-driven test for every individual check method.
     for (final entry in _checkEntries()) {
       test('${entry.methodName} delegates to platform', () async {
         fakePlatform.checkResults = {entry.threatName: entry.expected};
@@ -236,6 +236,20 @@ void main() {
 
       await rasp.blockScreenCapture(false);
       expect(await rasp.isScreenCaptureBlocked(), isFalse);
+    });
+
+    test('blockOverlays delegates to platform', () async {
+      await rasp.initialize(onThreatDetected: (_) {});
+
+      await rasp.blockOverlays(true);
+      expect(fakePlatform.overlaysBlocked, isTrue);
+
+      await rasp.blockOverlays(false);
+      expect(fakePlatform.overlaysBlocked, isFalse);
+    });
+
+    test('blockOverlays throws when not initialized', () {
+      expect(() => rasp.blockOverlays(true), throwsA(isA<RaspException>()));
     });
   });
 
@@ -331,5 +345,17 @@ List<_CheckEntry> _checkEntries() => [
     'deviceBinding',
     true,
     (r) => r.isDeviceBindingCompromised(),
+  ),
+  _CheckEntry(
+    'isScreenRecorded',
+    'screenRecording',
+    true,
+    (r) => r.isScreenRecorded(),
+  ),
+  _CheckEntry(
+    'hasUntrustedAccessibility',
+    'untrustedAccessibility',
+    true,
+    (r) => r.hasUntrustedAccessibility(),
   ),
 ];

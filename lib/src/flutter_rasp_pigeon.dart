@@ -59,6 +59,10 @@ class PigeonFlutterRasp extends FlutterRaspPlatform
       _call(() => _hostApi.isScreenCaptureBlocked());
 
   @override
+  Future<void> blockOverlays(bool enabled) =>
+      _call(() => _hostApi.blockOverlays(enabled));
+
+  @override
   Future<void> initReporter(ReporterConfig config) async {
     _ensureFlutterApiSetUp();
     final msg = ReporterConfigMessage(

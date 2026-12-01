@@ -810,6 +810,25 @@ class FlutterRaspHostApi {
     return pigeonVar_replyValue! as bool;
   }
 
+  Future<void> blockOverlays(bool enabled) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.flutter_rasp.FlutterRaspHostApi.blockOverlays$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[enabled],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
   Future<void> initReporter(ReporterConfigMessage config) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.flutter_rasp.FlutterRaspHostApi.initReporter$pigeonVar_messageChannelSuffix';

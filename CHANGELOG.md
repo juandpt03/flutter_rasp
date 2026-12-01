@@ -1,3 +1,29 @@
+## 7.4.0
+
+- **New threat: screen recording** (`Threat.screenRecording`, iOS and
+  Android 15+). Fires while the screen is recorded, mirrored or captured,
+  so you can hide sensitive content.
+- **New threat: untrusted accessibility** (`Threat.untrustedAccessibility`,
+  Android). Fires when an accessibility service is enabled from an app
+  that is neither part of the system nor installed from a trusted store,
+  the way banking malware takes over the screen.
+- **Overlay protection** with `FlutterRasp.blockOverlays(true)` (Android
+  12+): hides other apps' windows drawn over yours to stop tapjacking.
+- `Threat.locationSpoofing` now works on iOS 15+ when the app already
+  uses location and has permission. The plugin never requests it.
+- New `ThreatCallback.onScreenRecording` and `onUntrustedAccessibility`,
+  `RaspResult.isScreenRecorded` and `hasUntrustedAccessibility`, and the
+  matching `FlutterRasp` check methods.
+- None of the new threats is part of a `ThreatPolicy` preset.
+- The Android plugin declares two normal permissions, granted at
+  install (`DETECT_SCREEN_RECORDING`, `HIDE_OVERLAY_WINDOWS`), and a
+  `<queries>` entry limited to accessibility services.
+- CI runs formatting, analysis, unit tests and package validation on
+  every push.
+
+> **Note:** `Threat` has two new values. An exhaustive `switch` over
+> `Threat` without a default branch needs the new cases.
+
 ## 7.3.0
 
 - Require Flutter 3.50+ and Dart 3.14+ for the plugin and the example.

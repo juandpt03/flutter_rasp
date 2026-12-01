@@ -167,6 +167,11 @@ class FlutterRasp {
 
   Future<bool> isDeviceBindingCompromised() => _check(Threat.deviceBinding);
 
+  Future<bool> isScreenRecorded() => _check(Threat.screenRecording);
+
+  Future<bool> hasUntrustedAccessibility() =>
+      _check(Threat.untrustedAccessibility);
+
   /// When `true`, hides app content from screenshots and screen recordings.
   Future<void> blockScreenCapture(bool enabled) {
     _ensureInitialized();
@@ -176,6 +181,14 @@ class FlutterRasp {
   Future<bool> isScreenCaptureBlocked() {
     _ensureInitialized();
     return _platform.isScreenCaptureBlocked();
+  }
+
+  /// When `true`, hides other apps' windows drawn over this app (overlay
+  /// and tapjacking attacks) while it is in the foreground. Android 12+;
+  /// no effect on older Android versions or iOS.
+  Future<void> blockOverlays(bool enabled) {
+    _ensureInitialized();
+    return _platform.blockOverlays(enabled);
   }
 
   /// Stops monitoring and releases all resources, including the
@@ -292,6 +305,10 @@ class FlutterRasp {
         callback.onMultiInstance?.call();
       case Threat.deviceBinding:
         callback.onDeviceBinding?.call();
+      case Threat.screenRecording:
+        callback.onScreenRecording?.call();
+      case Threat.untrustedAccessibility:
+        callback.onUntrustedAccessibility?.call();
       case Threat.undefined:
         break;
     }

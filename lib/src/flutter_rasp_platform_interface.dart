@@ -26,6 +26,7 @@ abstract class FlutterRaspPlatform extends PlatformInterface {
   Future<Map<String, bool>> scanAll(List<String> enabledThreats);
   Future<void> blockScreenCapture(bool enabled);
   Future<bool> isScreenCaptureBlocked();
+  Future<void> blockOverlays(bool enabled);
 
   Future<void> initReporter(ReporterConfig config);
   Future<void> disposeReporter();

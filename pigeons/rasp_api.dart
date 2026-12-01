@@ -162,6 +162,9 @@ abstract class FlutterRaspHostApi {
   @asyncCallback
   bool isScreenCaptureBlocked();
 
+  @asyncCallback
+  void blockOverlays(bool enabled);
+
   // Reporter — everything lives natively in flutter_rasp_core
   @asyncCallback
   void initReporter(ReporterConfigMessage config);

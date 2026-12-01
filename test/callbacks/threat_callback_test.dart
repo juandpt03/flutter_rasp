@@ -72,13 +72,15 @@ void main() {
           onLocationSpoofing: () => called.add('locationSpoofing'),
           onMultiInstance: () => called.add('multiInstance'),
           onDeviceBinding: () => called.add('deviceBinding'),
+          onScreenRecording: () => called.add('screenRecording'),
+          onUntrustedAccessibility: () => called.add('untrustedAccessibility'),
         ),
       );
 
       fakePlatform.controller.add(Threat.active.map((t) => t.name).toList());
       await Future.delayed(Duration.zero);
 
-      expect(called.length, 16);
+      expect(called, Threat.active.map((t) => t.name).toSet());
     });
   });
 }
@@ -123,4 +125,12 @@ List<_CallbackEntry> _callbackEntries() => [
   ),
   _CallbackEntry('multiInstance', (cb) => ThreatCallback(onMultiInstance: cb)),
   _CallbackEntry('deviceBinding', (cb) => ThreatCallback(onDeviceBinding: cb)),
+  _CallbackEntry(
+    'screenRecording',
+    (cb) => ThreatCallback(onScreenRecording: cb),
+  ),
+  _CallbackEntry(
+    'untrustedAccessibility',
+    (cb) => ThreatCallback(onUntrustedAccessibility: cb),
+  ),
 ];

@@ -102,6 +102,11 @@ public class FlutterRaspPlugin: NSObject, FlutterPlugin, FlutterRaspHostApi {
         completion(.success(screenCaptureManager.getIsBlocked()))
     }
 
+    /// Overlay windows from other apps don't exist on iOS.
+    func blockOverlays(enabled: Bool, completion: @escaping (Result<Void, Error>) -> Void) {
+        completion(.success(()))
+    }
+
 
     func initReporter(
         config: ReporterConfigMessage,

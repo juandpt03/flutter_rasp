@@ -1,5 +1,5 @@
 group = "com.juandpt.flutter_rasp"
-version = "7.3.0"
+version = "7.4.0"
 
 buildscript {
     val kotlinVersion = "2.4.20"
@@ -74,7 +74,7 @@ android {
 }
 
 dependencies {
-    api("com.juandpt:flutter_rasp_core:7.3.0")
+    api("com.juandpt:flutter_rasp_core:7.4.0")
     testImplementation("org.jetbrains.kotlin:kotlin-test")
     testImplementation("org.mockito:mockito-core:5.0.0")
 }

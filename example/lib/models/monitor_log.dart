@@ -73,6 +73,8 @@ class MonitorLog {
       Threat.locationSpoofing => 'LOC_SPOOF',
       Threat.multiInstance => 'MULTI_INSTANCE',
       Threat.deviceBinding => 'DEVICE_BINDING',
+      Threat.screenRecording => 'SCREEN_RECORDING',
+      Threat.untrustedAccessibility => 'ACCESSIBILITY',
       Threat.undefined => 'UNKNOWN',
     };
   }

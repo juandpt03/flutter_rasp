@@ -14,6 +14,7 @@ class FakeFlutterRaspPlatform
   bool monitoringStarted = false;
   bool monitoringStopped = false;
   bool screenCaptureBlocked = false;
+  bool overlaysBlocked = false;
 
   Map<String, bool> checkResults = {'emulator': true};
 
@@ -73,6 +74,11 @@ class FakeFlutterRaspPlatform
 
   @override
   Future<bool> isScreenCaptureBlocked() async => screenCaptureBlocked;
+
+  @override
+  Future<void> blockOverlays(bool enabled) async {
+    overlaysBlocked = enabled;
+  }
 
   // ── Reporter ──
 
