@@ -1,3 +1,10 @@
+## 7.5.1
+
+- Internal restructure of the Dart code into clear layers, with stricter
+  analysis and an architecture test. No API or behavior change.
+- The example app keeps its texts in typed constants and uses
+  `material_ui` 1.12.0.
+
 ## 7.5.0
 
 - **Harder to bypass:** root, hook and debugger checks also run in native

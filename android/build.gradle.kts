@@ -1,5 +1,5 @@
 group = "com.juandpt.flutter_rasp"
-version = "7.5.0"
+version = "7.5.1"
 
 buildscript {
     val kotlinVersion = "2.4.20"
