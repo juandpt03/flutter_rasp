@@ -6,6 +6,7 @@ import 'package:pigeon/pigeon.dart';
     kotlinOut: 'android/src/main/kotlin/com/juandpt/flutter_rasp/RaspApi.g.kt',
     kotlinOptions: KotlinOptions(package: 'com.juandpt.flutter_rasp'),
     swiftOut: 'ios/flutter_rasp/Sources/flutter_rasp/RaspApi.g.swift',
+    copyrightHeader: 'pigeons/copyright_header.txt',
   ),
 )
 // ──────────────────────────────────────────

@@ -13,6 +13,12 @@
   signed by Apple (App Store, TestFlight) are unaffected; development, ad
   hoc, enterprise and re-signed builds are now checked, so make sure
   `teamId` and `bundleIds` match every build you ship.
+- **iOS `Threat.trustedInstall` now works.** It flags cracked copies of
+  App Store and TestFlight builds; before, it never fired on iOS.
+- Android `Threat.multiInstance` no longer fires just because a
+  manufacturer's secure folder or dual-app feature (Samsung Secure Folder,
+  Huawei App Twin, ColorOS and vivo dual apps) or Island is installed. An
+  app running inside them is still detected.
 - The threats in `ThreatPolicy.exitThreats` are always monitored, even when
   they are missing from `RaspConfig.enabledThreats`, so the policy you
   configure is always enforced.

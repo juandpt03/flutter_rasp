@@ -16,9 +16,11 @@ enum Threat {
   repackaging,
 
   /// Installed from a source outside the trusted list
-  /// (`AndroidRaspConfig.supportedStores`).
+  /// (`AndroidRaspConfig.supportedStores`) on Android, or a cracked copy of
+  /// an App Store or TestFlight build on iOS. Development, ad hoc and
+  /// enterprise builds are covered by [repackaging] instead.
   ///
-  /// Note: some install channels don't always expose the installer package
+  /// Note: on Android some install channels don't always expose the installer package
   /// name to the OS (e.g. sideload or Firebase App Distribution), so this
   /// check may not flag them. For robust app-integrity validation on Android,
   /// it's recommended to pair it with [repackaging] and
