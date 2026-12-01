@@ -36,7 +36,7 @@ example uses the standalone `material_ui` package.
 
 ```yaml
 dependencies:
-  flutter_rasp: ^7.4.0
+  flutter_rasp: ^7.5.0
 ```
 
 ---

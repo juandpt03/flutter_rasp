@@ -1,3 +1,19 @@
+## 7.5.0
+
+- **Android 11+:** root, hook and mock-location apps are detected again.
+  The plugin now declares those package names in `<queries>`, so the
+  checks no longer depend on `QUERY_ALL_PACKAGES`.
+- **Frida 15+ detection:** `Threat.hook` recognises a running
+  `frida-server` on current Frida releases (iOS and Android). An unrelated
+  local service on a common port no longer triggers it.
+- `Threat.multiInstance` on Android fires only when the app itself runs
+  inside a cloner, not when a cloner app is merely installed.
+- Fewer false positives in `Threat.hook` on Android from libraries whose
+  names only resemble hooking frameworks.
+- iOS simulator: `Threat.root` no longer reports the host Mac, and
+  `Threat.debug` fires only when a debugger is attached. Use
+  `Threat.emulator` to detect the simulator.
+
 ## 7.4.0
 
 - **New threat: screen recording** (`Threat.screenRecording`, iOS and

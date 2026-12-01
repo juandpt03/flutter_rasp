@@ -1,7 +1,7 @@
 name: flutter_rasp_example
 description: "Demonstrates how to use the flutter_rasp plugin."
 publish_to: 'none'
-version: 7.4.0+1
+version: 7.5.0+1
 
 environment:
   sdk: ^3.14.0
