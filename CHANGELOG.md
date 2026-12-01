@@ -1,5 +1,9 @@
 ## 7.5.0
 
+- **Harder to bypass:** root, hook and debugger checks also run in native
+  code that queries the operating system directly, so hiding them takes
+  more than hooking the usual system APIs. The Android library grows by
+  about 10 KB per architecture and supports 16 KB memory pages.
 - **Android 11+:** root, hook and mock-location apps are detected again.
   The plugin now declares those package names in `<queries>`, so the
   checks no longer depend on `QUERY_ALL_PACKAGES`.
