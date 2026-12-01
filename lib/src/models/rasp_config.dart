@@ -38,9 +38,7 @@ class RaspConfig {
 
   Set<Threat> get _resolvedThreats => enabledThreats.isEmpty
       ? Threat.active
-      : enabledThreats
-            .union(policy.exitThreats)
-            .intersection(Threat.active);
+      : enabledThreats.union(policy.exitThreats).intersection(Threat.active);
 
   void validate() {
     if (androidConfig != null) ConfigVerifier.verifyAndroid(androidConfig!);

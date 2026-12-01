@@ -1,6 +1,8 @@
 # Flutter RASP
 
 [![pub package](https://img.shields.io/pub/v/flutter_rasp.svg)](https://pub.dev/packages/flutter_rasp)
+[![CI](https://github.com/juandpt03/flutter_rasp/actions/workflows/ci.yml/badge.svg)](https://github.com/juandpt03/flutter_rasp/actions/workflows/ci.yml)
+[![pub points](https://img.shields.io/pub/points/flutter_rasp)](https://pub.dev/packages/flutter_rasp/score)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Platform](https://img.shields.io/badge/platform-android%20%7C%20ios-green.svg)](https://flutter.dev)
 
