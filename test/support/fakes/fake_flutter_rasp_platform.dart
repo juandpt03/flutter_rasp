@@ -1,8 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter_rasp/flutter_rasp.dart';
-// ignore: implementation_imports
-import 'package:flutter_rasp/src/flutter_rasp_platform_interface.dart';
+import 'package:flutter_rasp/src/domain/domain.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 class FakeFlutterRaspPlatform
@@ -37,7 +35,6 @@ class FakeFlutterRaspPlatform
     'deviceBinding': false,
   };
 
-  // Reporter spies.
   ReporterConfig? lastReporterConfig;
   int initReporterCalls = 0;
   int disposeReporterCalls = 0;
@@ -68,7 +65,7 @@ class FakeFlutterRaspPlatform
       scanResults;
 
   @override
-  Future<void> blockScreenCapture(bool enabled) async {
+  Future<void> blockScreenCapture({required bool enabled}) async {
     screenCaptureBlocked = enabled;
   }
 
@@ -76,11 +73,9 @@ class FakeFlutterRaspPlatform
   Future<bool> isScreenCaptureBlocked() async => screenCaptureBlocked;
 
   @override
-  Future<void> blockOverlays(bool enabled) async {
+  Future<void> blockOverlays({required bool enabled}) async {
     overlaysBlocked = enabled;
   }
-
-  // ── Reporter ──
 
   @override
   Future<void> initReporter(ReporterConfig config) async {

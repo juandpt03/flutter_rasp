@@ -2,16 +2,13 @@ import 'package:pigeon/pigeon.dart';
 
 @ConfigurePigeon(
   PigeonOptions(
-    dartOut: 'lib/src/generated/rasp_api.g.dart',
+    dartOut: 'lib/src/infrastructure/datasources/rasp/rasp_api.g.dart',
     kotlinOut: 'android/src/main/kotlin/com/juandpt/flutter_rasp/RaspApi.g.kt',
     kotlinOptions: KotlinOptions(package: 'com.juandpt.flutter_rasp'),
     swiftOut: 'ios/flutter_rasp/Sources/flutter_rasp/RaspApi.g.swift',
     copyrightHeader: 'pigeons/copyright_header.txt',
   ),
 )
-// ──────────────────────────────────────────
-// DTOs — Threat detection (existing)
-// ──────────────────────────────────────────
 class AndroidConfigMessage {
   AndroidConfigMessage({
     required this.signingCertHashes,
@@ -58,17 +55,11 @@ class ScanResultMessage {
   final List<ThreatResultEntry> results;
 }
 
-// ──────────────────────────────────────────
-// DTOs — Reporter (new, native-driven)
-// ──────────────────────────────────────────
-
 /// All-in-one config for the native Reporter living in flutter_rasp_core.
 class ReporterConfigMessage {
   ReporterConfigMessage({
     required this.endpoint,
     required this.headers,
-    this.hmacKey,
-    this.pinnedCertPem,
     required this.exitTimeoutMs,
     required this.httpTimeoutMs,
     required this.maxBreadcrumbs,
@@ -78,6 +69,8 @@ class ReporterConfigMessage {
     required this.capturePlatformErrors,
     required this.captureExitThreats,
     required this.captureDetectedThreats,
+    this.hmacKey,
+    this.pinnedCertPem,
     this.userId,
   });
 
@@ -137,13 +130,8 @@ class CaptureErrorMessage {
   final String? library;
 }
 
-// ──────────────────────────────────────────
-// HostApi: Dart -> Native
-// ──────────────────────────────────────────
-
 @HostApi()
 abstract class FlutterRaspHostApi {
-  // Threat monitoring
   @asyncCallback
   void startMonitoring(RaspConfigMessage config);
 
@@ -165,7 +153,6 @@ abstract class FlutterRaspHostApi {
   @asyncCallback
   void blockOverlays(bool enabled);
 
-  // Reporter — everything lives natively in flutter_rasp_core
   @asyncCallback
   void initReporter(ReporterConfigMessage config);
 
@@ -184,10 +171,6 @@ abstract class FlutterRaspHostApi {
   @asyncCallback
   void flushReporter();
 }
-
-// ──────────────────────────────────────────
-// FlutterApi: Native -> Dart
-// ──────────────────────────────────────────
 
 @FlutterApi()
 abstract class FlutterRaspFlutterApi {

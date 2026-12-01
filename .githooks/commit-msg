@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+msg_file="$1"
+msg="$(grep -v '^#' "$msg_file" | sed '/^[[:space:]]*$/d')"
+subject="$(printf '%s\n' "$msg" | head -n1)"
+
+case "$subject" in
+  Merge\ *|Revert\ *|fixup!\ *|squash!\ *) exit 0 ;;
+esac
+
+pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._,/-]+\))?!?: [a-z0-9].{0,98}$'
+if ! printf '%s' "$subject" | grep -Eq "$pattern"; then
+  echo "Commit rejected: use Conventional Commits, max 100 chars." >&2
+  echo "  Format: type(scope): lowercase imperative subject" >&2
+  echo "  Types:  feat fix docs style refactor perf test build ci chore revert" >&2
+  echo "  Got:    $subject" >&2
+  exit 1
+fi
+
+if printf '%s' "$msg" | LC_ALL=C grep -q $'[\xc2-\xf4]'; then
+  echo "Commit rejected: write the message in English (non-ASCII characters found)." >&2
+  exit 1
+fi
+
+spanish='\b(agrega|agregar|actualiza|actualizar|corrige|corregir|elimina|eliminar|crea|crear|mueve|mejora|pruebas|para|con|sin|del|las|los|una|configuracion|inicial|nuevo|nueva)\b'
+if printf '%s' "$msg" | grep -Eiq "$spanish"; then
+  echo "Commit rejected: the message looks Spanish; write it in English." >&2
+  exit 1
+fi
+
+if printf '%s' "$msg" | grep -Eiq '^co-authored-by:.*(claude|anthropic|openai|codex|copilot)|generated (with|by) (ai|claude|codex)'; then
+  echo "Commit rejected: no AI attribution in commit messages." >&2
+  exit 1
+fi
