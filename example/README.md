@@ -54,9 +54,11 @@ to port `8787`. Use a reachable LAN address for physical devices; `localhost`
 on a device refers to that device. Allow incoming connections to the backend
 through your development computer's firewall.
 
-The identifiers in [lib/main.dart](lib/main.dart) are demonstration values.
-Set `signingCertHashes`, `teamId`, and `bundleIds` to your application's actual
-values when evaluating signing or repackaging detection. For a physical iOS
+The identifiers in
+[lib/constants/example_config.dart](lib/constants/example_config.dart) are
+demonstration values. Set `signingCertHash`, `iosTeamId`, and `iosBundleId` to
+your application's actual values when evaluating signing or repackaging
+detection. For a physical iOS
 device, also configure the Runner signing team in Xcode.
 
 ### 3. Launch the app
@@ -110,6 +112,7 @@ future AAR and XCFramework builds stay aligned.
 | --- | --- |
 | [lib/main.dart](lib/main.dart) | Initializes SSL pinning, RASP, and the reporter before rendering the app. |
 | [lib/backend_host.dart](lib/backend_host.dart) | Configures the local backend host. |
+| [lib/constants/](lib/constants/) | Holds the demonstration identifiers and every text the dashboard shows. |
 | [lib/notifiers/](lib/notifiers/) | Holds feature state and coordinates plugin calls. |
 | [lib/screens/](lib/screens/) | Builds the dashboard with `material_ui`. |
 | [assets/certs/](assets/certs/) | Contains the plain and encrypted demo certificates. |

@@ -1,6 +1,6 @@
+import 'package:flutter_rasp_example/constants/constants.dart';
+import 'package:flutter_rasp_example/notifiers/notifiers.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../notifiers/rasp_notifier.dart';
 
 class ControlStrip extends StatelessWidget {
   const ControlStrip({required this.notifier, super.key});
@@ -58,13 +58,13 @@ class _ScanButton extends StatelessWidget {
               Icon(Icons.radar, color: Color(0xFF00E676), size: 16),
               SizedBox(width: 6),
               Text(
-                'SCAN ALL',
+                AppStrings.scanAll,
                 style: TextStyle(
                   fontFamily: 'monospace',
                   color: Color(0xFF00E676),
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 1.0,
+                  letterSpacing: 1,
                 ),
               ),
             ],
@@ -92,7 +92,7 @@ class _ClearButton extends StatelessWidget {
         child: const Padding(
           padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           child: Text(
-            'CLR',
+            AppStrings.clear,
             style: TextStyle(
               fontFamily: 'monospace',
               color: Color(0xFF4A5568),

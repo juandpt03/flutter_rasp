@@ -1,6 +1,6 @@
+import 'package:flutter_rasp_example/constants/constants.dart';
+import 'package:flutter_rasp_example/notifiers/notifiers.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../notifiers/screen_capture_notifier.dart';
 
 class ScreenCaptureSection extends StatelessWidget {
   const ScreenCaptureSection({required this.notifier, super.key});
@@ -39,20 +39,20 @@ class ScreenCaptureSection extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'SCREEN CAPTURE',
+                        AppStrings.screenCaptureTitle,
                         style: TextStyle(
                           fontFamily: 'monospace',
                           color: color,
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: 1.0,
+                          letterSpacing: 1,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         isBlocked
-                            ? 'Screenshots blocked'
-                            : 'Screenshots allowed',
+                            ? AppStrings.screenshotsBlocked
+                            : AppStrings.screenshotsAllowed,
                         style: TextStyle(
                           fontFamily: 'monospace',
                           color: color.withValues(alpha: 0.6),
@@ -73,7 +73,7 @@ class ScreenCaptureSection extends StatelessWidget {
                     border: Border.all(color: color.withValues(alpha: 0.3)),
                   ),
                   child: Text(
-                    isBlocked ? 'ON' : 'OFF',
+                    isBlocked ? AppStrings.on : AppStrings.off,
                     style: TextStyle(
                       fontFamily: 'monospace',
                       color: color,

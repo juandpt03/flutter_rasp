@@ -1,9 +1,9 @@
-import 'dart:io' show Platform;
+import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_rasp/flutter_rasp.dart';
-
-import '../../notifiers/rasp_notifier.dart';
+import 'package:flutter_rasp_example/constants/constants.dart';
+import 'package:flutter_rasp_example/notifiers/notifiers.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ThreatStatusBar extends StatelessWidget {
   const ThreatStatusBar({required this.notifier, super.key});
@@ -34,10 +34,7 @@ class ThreatStatusBar extends StatelessWidget {
     return ValueListenableBuilder<RaspState>(
       valueListenable: notifier,
       builder: (context, state, _) {
-        final detectedCount = _threats.where((t) {
-          return state.detectedThreats.contains(t) ||
-              (state.scanResult?.threats[t] ?? false);
-        }).length;
+        final detectedCount = _threats.where(state.isDetected).length;
 
         return Container(
           margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -51,9 +48,7 @@ class ThreatStatusBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _SectionHeader(
-                hasScanned:
-                    state.scanResult != null ||
-                    state.detectedThreats.isNotEmpty,
+                hasScanned: state.hasScanned,
                 detectedCount: detectedCount,
                 total: _threats.length,
               ),
@@ -64,7 +59,7 @@ class ThreatStatusBar extends StatelessWidget {
                 children: _threats.map((threat) {
                   final status = _resolveStatus(threat, state);
                   return Tooltip(
-                    message: _threatDescription(threat),
+                    message: threat.description,
                     preferBelow: true,
                     triggerMode: TooltipTriggerMode.tap,
                     decoration: BoxDecoration(
@@ -82,7 +77,7 @@ class ThreatStatusBar extends StatelessWidget {
                       vertical: 8,
                     ),
                     child: _ThreatCell(
-                      label: _shortLabel(threat),
+                      label: threat.shortLabel,
                       icon: _threatIcon(threat),
                       status: status,
                     ),
@@ -97,38 +92,9 @@ class ThreatStatusBar extends StatelessWidget {
   }
 
   _CellStatus _resolveStatus(Threat threat, RaspState state) {
-    final fromMonitor = state.detectedThreats.contains(threat);
-    final fromScan = state.scanResult?.threats[threat] ?? false;
-
-    if (fromMonitor || fromScan) return _CellStatus.detected;
-
-    if (state.scanResult != null) return _CellStatus.safe;
-
+    if (state.isDetected(threat)) return _CellStatus.detected;
+    if (state.hasScanResult) return _CellStatus.safe;
     return _CellStatus.unscanned;
-  }
-
-  String _shortLabel(Threat threat) {
-    return switch (threat) {
-      Threat.root => 'ROOT',
-      Threat.emulator => 'EMU',
-      Threat.debug => 'DBG',
-      Threat.hook => 'HOOK',
-      Threat.repackaging => 'RPKG',
-      Threat.trustedInstall => 'INST',
-      Threat.vpn => 'VPN',
-      Threat.developerMode => 'DEV',
-      Threat.adbEnabled => 'ADB',
-      Threat.devicePasscode => 'PASS',
-      Threat.secureHardwareNotAvailable => 'HW',
-      Threat.obfuscationIssues => 'OBF',
-      Threat.timeSpoofing => 'TIME',
-      Threat.locationSpoofing => 'LOC',
-      Threat.multiInstance => 'MULTI',
-      Threat.deviceBinding => 'BIND',
-      Threat.screenRecording => 'REC',
-      Threat.untrustedAccessibility => 'A11Y',
-      Threat.undefined => '???',
-    };
   }
 
   IconData _threatIcon(Threat threat) {
@@ -154,30 +120,6 @@ class ThreatStatusBar extends StatelessWidget {
       Threat.undefined => Icons.help_outline,
     };
   }
-
-  String _threatDescription(Threat threat) {
-    return switch (threat) {
-      Threat.root => 'Root / Jailbreak detected',
-      Threat.emulator => 'Running on emulator / simulator',
-      Threat.debug => 'Debugger attached',
-      Threat.hook => 'Frida / Xposed / Cycript hooks',
-      Threat.repackaging => 'Invalid signing certificate',
-      Threat.trustedInstall => 'Sideloaded / untrusted source',
-      Threat.vpn => 'VPN connection active',
-      Threat.developerMode => 'Developer options enabled',
-      Threat.adbEnabled => 'ADB debugging enabled',
-      Threat.devicePasscode => 'No screen lock configured',
-      Threat.secureHardwareNotAvailable => 'No TEE / Secure Enclave',
-      Threat.obfuscationIssues => 'Unobfuscated binary detected',
-      Threat.timeSpoofing => 'Auto time sync disabled',
-      Threat.locationSpoofing => 'Mock location detected',
-      Threat.multiInstance => 'Cloned / dual-app environment',
-      Threat.deviceBinding => 'App data moved to another device',
-      Threat.screenRecording => 'Screen recorded or mirrored',
-      Threat.untrustedAccessibility => 'Untrusted accessibility service',
-      Threat.undefined => 'Unknown threat',
-    };
-  }
 }
 
 class _SectionHeader extends StatelessWidget {
@@ -198,19 +140,19 @@ class _SectionHeader extends StatelessWidget {
         const Icon(Icons.grid_view_rounded, color: Color(0xFF4A5568), size: 12),
         const SizedBox(width: 6),
         const Text(
-          'THREAT STATUS',
+          AppStrings.threatStatusTitle,
           style: TextStyle(
             fontFamily: 'monospace',
             color: Color(0xFF4A5568),
             fontSize: 10,
             fontWeight: FontWeight.w600,
-            letterSpacing: 1.0,
+            letterSpacing: 1,
           ),
         ),
         const Spacer(),
         if (hasScanned)
           Text(
-            '$detectedCount/$total',
+            AppStrings.detectedOfTotal(detectedCount, total),
             style: TextStyle(
               fontFamily: 'monospace',
               color: detectedCount > 0
@@ -222,7 +164,7 @@ class _SectionHeader extends StatelessWidget {
           )
         else
           const Text(
-            'NOT SCANNED',
+            AppStrings.notScanned,
             style: TextStyle(
               fontFamily: 'monospace',
               color: Color(0xFF4A5568),

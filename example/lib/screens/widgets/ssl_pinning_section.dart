@@ -1,6 +1,6 @@
+import 'package:flutter_rasp_example/constants/constants.dart';
+import 'package:flutter_rasp_example/notifiers/notifiers.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../notifiers/ssl_pinning_notifier.dart';
 
 class SslPinningSection extends StatelessWidget {
   const SslPinningSection({required this.notifier, super.key});
@@ -16,30 +16,27 @@ class SslPinningSection extends StatelessWidget {
           SslPinningStatus.idle => (
             const Color(0xFF64B5F6),
             Icons.lock_outline,
-            'Tap a mode to test',
+            AppStrings.sslTapToTest,
           ),
           SslPinningStatus.testing => (
             const Color(0xFFFFB74D),
             Icons.sync,
-            'Testing ${notifier.lastMode?.label ?? ''}...',
+            AppStrings.sslTesting(notifier.lastMode.label),
           ),
           SslPinningStatus.success => (
             const Color(0xFF00E676),
             Icons.lock,
-            '${notifier.lastMode?.label ?? ''} · '
-                '${notifier.lastMessage ?? 'secure'}',
+            _outcome(notifier.lastMessage, AppStrings.sslSecure),
           ),
           SslPinningStatus.warning => (
             const Color(0xFFFFB74D),
             Icons.gpp_maybe,
-            '${notifier.lastMode?.label ?? ''} · '
-                '${notifier.lastMessage ?? 'Pin OK, server error'}',
+            _outcome(notifier.lastMessage, AppStrings.sslServerError),
           ),
           SslPinningStatus.failure => (
             const Color(0xFFEF5350),
             Icons.lock_open,
-            '${notifier.lastMode?.label ?? ''} · '
-                '${notifier.lastError ?? 'Pin mismatch'}',
+            _outcome(notifier.lastError, AppStrings.sslPinMismatch),
           ),
         };
 
@@ -63,13 +60,13 @@ class SslPinningSection extends StatelessWidget {
                     Icon(icon, color: color, size: 18),
                     const SizedBox(width: 10),
                     Text(
-                      'SSL PINNING',
+                      AppStrings.sslPinningTitle,
                       style: TextStyle(
                         fontFamily: 'monospace',
                         color: color,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 1.0,
+                        letterSpacing: 1,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -88,33 +85,33 @@ class SslPinningSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 _ModeGroup(
-                  title: 'LOCAL · PLAIN .PEM (not encrypted)',
+                  title: AppStrings.sslPlainGroup,
                   color: color,
                   buttons: [
-                    ('dart:io', notifier.testPlainDartIo),
-                    ('Dio', notifier.testPlainDio),
-                    ('http', notifier.testPlainHttp),
+                    (AppStrings.sslDartIo, notifier.testPlainDartIo),
+                    (AppStrings.sslDio, notifier.testPlainDio),
+                    (AppStrings.sslHttp, notifier.testPlainHttp),
                   ],
                   enabled: !isTesting,
                 ),
                 const SizedBox(height: 8),
                 _ModeGroup(
-                  title: 'LOCAL · ENCRYPTED .ENC (passphrase)',
+                  title: AppStrings.sslEncryptedGroup,
                   color: color,
                   buttons: [
-                    ('dart:io', notifier.testEncryptedDartIo),
-                    ('Dio', notifier.testEncryptedDio),
-                    ('http', notifier.testEncryptedHttp),
+                    (AppStrings.sslDartIo, notifier.testEncryptedDartIo),
+                    (AppStrings.sslDio, notifier.testEncryptedDio),
+                    (AppStrings.sslHttp, notifier.testEncryptedHttp),
                   ],
                   enabled: !isTesting,
                 ),
                 const SizedBox(height: 8),
                 _ModeGroup(
-                  title: 'REMOTE · DOWNLOADED FROM ENDPOINT',
+                  title: AppStrings.sslRemoteGroup,
                   color: color,
                   buttons: [
-                    ('1. Download', notifier.downloadCertificate),
-                    ('2. Use remote', notifier.testRemote),
+                    (AppStrings.sslDownload, notifier.downloadCertificate),
+                    (AppStrings.sslUseRemote, notifier.testRemote),
                   ],
                   enabled: !isTesting,
                 ),
@@ -125,6 +122,11 @@ class SslPinningSection extends StatelessWidget {
       },
     );
   }
+
+  String _outcome(String detail, String fallback) => AppStrings.sslOutcome(
+    notifier.lastMode.label,
+    detail.isEmpty ? fallback : detail,
+  );
 }
 
 class _ModeGroup extends StatelessWidget {
@@ -207,13 +209,4 @@ class _ClientButton extends StatelessWidget {
       ),
     );
   }
-}
-
-extension on SslPinningMode {
-  String get label => switch (this) {
-    SslPinningMode.plainPem => 'Plain .pem',
-    SslPinningMode.encrypted => 'Encrypted .enc',
-    SslPinningMode.download => 'Download',
-    SslPinningMode.remote => 'Remote (sync)',
-  };
 }

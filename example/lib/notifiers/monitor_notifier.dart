@@ -1,21 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_rasp/flutter_rasp.dart';
-
-import '../models/monitor_log.dart';
+import 'package:flutter_rasp_example/constants/constants.dart';
+import 'package:flutter_rasp_example/models/models.dart';
 
 class MonitorNotifier extends ValueNotifier<List<MonitorLog>> {
   MonitorNotifier() : super(const []);
 
   static const _maxEntries = 200;
 
-  void addThreat(Threat threat) {
-    final entry = MonitorLog.fromMonitor(threat);
-    _append(entry);
-  }
+  void addThreat(Threat threat) => _append(MonitorLog.fromMonitor(threat));
 
   void addScanResults(RaspResult result) {
     if (result.threats.isEmpty) {
-      _append(MonitorLog.system('Scan completed — no threats evaluated'));
+      _append(MonitorLog.system(AppStrings.scanWithoutThreats));
       return;
     }
 
@@ -28,9 +25,7 @@ class MonitorNotifier extends ValueNotifier<List<MonitorLog>> {
     }
   }
 
-  void addSystemMessage(String message) {
-    _append(MonitorLog.system(message));
-  }
+  void addSystemMessage(String message) => _append(MonitorLog.system(message));
 
   void clear() {
     value = const [];
@@ -38,10 +33,8 @@ class MonitorNotifier extends ValueNotifier<List<MonitorLog>> {
 
   void _append(MonitorLog entry) {
     final updated = [...value, entry];
-    if (updated.length > _maxEntries) {
-      value = updated.sublist(updated.length - _maxEntries);
-    } else {
-      value = updated;
-    }
+    value = updated.length > _maxEntries
+        ? updated.sublist(updated.length - _maxEntries)
+        : updated;
   }
 }

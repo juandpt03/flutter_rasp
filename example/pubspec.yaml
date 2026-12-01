@@ -8,20 +8,20 @@ environment:
   flutter: ">=3.50.0"
 
 dependencies:
+  dio: ^5.11.1
   flutter:
     sdk: flutter
   flutter_rasp:
     path: ../
-  dio: ^5.11.1
   http: ^1.6.0
-  material_ui: ^1.11.1
+  material_ui: ^1.12.0
 
 dev_dependencies:
-  integration_test:
-    sdk: flutter
   flutter_test:
     sdk: flutter
-  flutter_lints: ^6.0.0
+  integration_test:
+    sdk: flutter
+  very_good_analysis: ^11.0.0
 
 flutter:
   config:

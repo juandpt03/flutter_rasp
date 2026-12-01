@@ -1,5 +1,3 @@
-// Local mock backend for the flutter_rasp example. See ../README.md.
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -22,10 +20,11 @@ Future<void> main(List<String> args) async {
   }
 
   final server = await HttpServer.bind(InternetAddress.anyIPv4, port);
-  stdout.writeln('flutter_rasp mock backend');
-  stdout.writeln('  listening on http://localhost:$port');
-  stdout.writeln('  open the dashboard: http://localhost:$port/');
-  stdout.writeln('');
+  stdout
+    ..writeln('flutter_rasp mock backend')
+    ..writeln('  listening on http://localhost:$port')
+    ..writeln('  open the dashboard: http://localhost:$port/')
+    ..writeln();
 
   await for (final req in server) {
     unawaited(_handle(req));
@@ -38,9 +37,9 @@ Future<void> _handle(HttpRequest req) async {
     if (req.method == 'POST' && path == '/v1/ingest') {
       await _ingest(req);
     } else if (req.method == 'GET' && path == '/') {
-      _renderDashboard(req);
+      await _renderDashboard(req);
     } else if (req.method == 'GET' && path == '/reports') {
-      _renderJson(req);
+      await _renderJson(req);
     } else if (req.method == 'GET' && path == '/cert.enc') {
       await _serveCertificate(req, 'assets/certs/api.github.com.enc');
     } else if (req.method == 'GET' && path == '/cert.pem') {
@@ -54,17 +53,15 @@ Future<void> _handle(HttpRequest req) async {
       req.response.statusCode = HttpStatus.notFound;
       await req.response.close();
     }
-  } catch (e, s) {
-    stderr.writeln('handler error: $e\n$s');
+  } on Object catch (error, stackTrace) {
+    stderr.writeln('handler error: $error\n$stackTrace');
     try {
       req.response.statusCode = HttpStatus.internalServerError;
       await req.response.close();
-    } catch (_) {}
+    } on Object catch (_) {}
   }
 }
 
-/// Serves the example's pinned certificate so the app can exercise
-/// `SslPinningClient.downloadCertificate`. Run from the example/ directory.
 Future<void> _serveCertificate(HttpRequest req, String path) async {
   final file = File(path);
   if (!file.existsSync()) {
@@ -88,8 +85,8 @@ Future<void> _ingest(HttpRequest req) async {
   Map<String, Object?> payload;
   try {
     payload = (jsonDecode(body) as Map).cast<String, Object?>();
-  } catch (e) {
-    stderr.writeln('invalid JSON: $e');
+  } on Object catch (error) {
+    stderr.writeln('invalid JSON: $error');
     req.response.statusCode = HttpStatus.badRequest;
     await req.response.close();
     return;
@@ -112,29 +109,29 @@ void _printReport(Map<String, Object?> r, {String? hmac}) {
   final id = (device['id'] as String?) ?? '';
   final idShort = id.length > 12 ? id.substring(0, 12) : id;
 
-  stdout.writeln('---');
-  stdout.writeln('[$event] crash=$vuln  device=$idShort...');
-  stdout.writeln(
-    '  ${device['manufacturer']} ${device['model']} . ${device['platform']} ${device['osVersion']}',
-  );
-  stdout.writeln(
-    '  ${app['packageName']} v${app['version']} (${app['build']})',
-  );
+  stdout
+    ..writeln('---')
+    ..writeln('[$event] crash=$vuln  device=$idShort...')
+    ..writeln(
+      '  ${device['manufacturer']} ${device['model']} . '
+      '${device['platform']} ${device['osVersion']}',
+    )
+    ..writeln('  ${app['packageName']} v${app['version']} (${app['build']})');
   if (hmac != null) stdout.writeln('  hmac: $hmac');
   if (r['message'] != null) stdout.writeln('  msg: ${r['message']}');
 }
 
-void _renderJson(HttpRequest req) {
+Future<void> _renderJson(HttpRequest req) async {
   req.response.headers.contentType = ContentType(
     'application',
     'json',
     charset: 'utf-8',
   );
   req.response.write(jsonEncode(_reports));
-  req.response.close();
+  await req.response.close();
 }
 
-void _renderDashboard(HttpRequest req) {
+Future<void> _renderDashboard(HttpRequest req) async {
   final rows = _reports.map(_renderRow).join();
   final html =
       '''
@@ -209,7 +206,7 @@ void _renderDashboard(HttpRequest req) {
 ''';
   req.response.headers.contentType = ContentType.html;
   req.response.write(html);
-  req.response.close();
+  await req.response.close();
 }
 
 String _renderRow(Map<String, Object?> r) {
@@ -299,12 +296,14 @@ String _breadcrumbsBlock(List<Object?> crumbs) {
     final msg = m['message']?.toString() ?? '';
     final data = m['data'];
     final dataStr = data == null ? '' : ' · ${_escape(jsonEncode(data))}';
-    return '<div class="crumb">'
-        '<span class="lvl">[$lvl]</span>'
-        '<span class="cat">$cat</span> '
-        '<span>${_escape(msg)}</span>'
-        '<span class="ts"> · $ts$dataStr</span>'
-        '</div>';
+    return [
+      '<div class="crumb">',
+      '<span class="lvl">[$lvl]</span>',
+      '<span class="cat">$cat</span> ',
+      '<span>${_escape(msg)}</span>',
+      '<span class="ts"> · $ts$dataStr</span>',
+      '</div>',
+    ].join();
   }).join();
   return '<details open><summary>Breadcrumbs (${crumbs.length})</summary>$items</details>';
 }
@@ -314,8 +313,6 @@ String _escape(String s) =>
 
 Future<List<int>> _drain(HttpRequest req) async {
   final builder = BytesBuilder(copy: false);
-  await for (final chunk in req) {
-    builder.add(chunk);
-  }
+  await req.forEach(builder.add);
   return builder.takeBytes();
 }

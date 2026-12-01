@@ -1,9 +1,8 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_rasp/flutter_rasp.dart';
-
-import 'backend_host.dart';
-import 'notifiers/notifiers.dart';
-import 'screens/screens.dart';
+import 'package:flutter_rasp_example/constants/constants.dart';
+import 'package:flutter_rasp_example/notifiers/notifiers.dart';
+import 'package:flutter_rasp_example/screens/screens.dart';
+import 'package:material_ui/material_ui.dart';
 
 final MonitorNotifier monitor = MonitorNotifier();
 final RaspNotifier rasp = RaspNotifier(monitor: monitor);
@@ -16,8 +15,8 @@ Future<void> main() async {
 
   try {
     await _initSecurity();
-    monitor.addSystemMessage('RASP initialized — monitoring active');
-  } catch (error, stackTrace) {
+    monitor.addSystemMessage(AppStrings.raspInitialized);
+  } on Object catch (error, stackTrace) {
     debugPrint('RASP init failed: $error\n$stackTrace');
     runApp(_FatalErrorApp(error: error, stackTrace: stackTrace));
     return;
@@ -27,37 +26,29 @@ Future<void> main() async {
 }
 
 Future<void> _initSecurity() async {
-  // 1. SSL pinning is always initialized first.
   await SslPinningClient.createContext(
     const SslPinningConfig(
-      certificateAssetPaths: ['assets/certs/api.github.com.enc'],
-      passphrase: 'flutter_rasp',
+      certificateAssetPaths: [ExampleConfig.encryptedCertificateAsset],
+      passphrase: ExampleConfig.certificatePassphrase,
     ),
   );
 
-  // 2. RASP monitoring + reporter. The reporter's `pinnedCertPem` is
-  //    optional and omitted here (the local mock backend runs over
-  //    plain HTTP).
   await FlutterRasp.instance.initialize(
     config: RaspConfig(
       policy: rasp.policy,
-      monitoringInterval: Duration(seconds: 5),
-      androidConfig: AndroidRaspConfig(
-        signingCertHashes: [
-          '00:AA:11:BB:22:CC:33:DD:44:EE:55:FF:66:AA:77:BB'
-              ':88:CC:99:DD:00:11:FF:22:AA:33:BB:44:CC:55:DD:66',
-        ],
+      monitoringInterval: ExampleConfig.monitoringInterval,
+      androidConfig: const AndroidRaspConfig(
+        signingCertHashes: [ExampleConfig.signingCertHash],
       ),
-      iosConfig: IosRaspConfig(
-        teamId: 'MY7L634927',
-        bundleIds: ['com.juandpt.flutterRaspExample'],
+      iosConfig: const IosRaspConfig(
+        teamId: ExampleConfig.iosTeamId,
+        bundleIds: [ExampleConfig.iosBundleId],
       ),
     ),
     onThreatDetected: rasp.updateThreats,
     reporter: ReporterConfig(
-      endpoint: Uri.parse('http://$backendHost:8787/v1/ingest'),
-      headers: const {'X-Project-Id': 'flutter_rasp_example'},
-      httpTimeout: const Duration(milliseconds: 1200),
+      endpoint: ExampleConfig.reportEndpoint,
+      headers: const {ExampleConfig.projectIdHeader: ExampleConfig.projectId},
     ),
   );
 }
@@ -68,7 +59,7 @@ class _ExampleApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'flutter_rasp · example',
+      title: AppStrings.appTitle,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorSchemeSeed: Colors.indigo,
@@ -100,7 +91,7 @@ class _FatalErrorApp extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'flutter_rasp example failed to start',
+                  AppStrings.startFailed,
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),

@@ -1,37 +1,34 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_rasp/flutter_rasp.dart';
-
-import 'monitor_notifier.dart';
+import 'package:flutter_rasp_example/constants/constants.dart';
+import 'package:flutter_rasp_example/notifiers/monitor_notifier.dart';
 
 class RaspReporterState {
-  const RaspReporterState({this.lastReportSummary});
+  const RaspReporterState({this.lastReportSummary = ''});
 
-  final String? lastReportSummary;
+  final String lastReportSummary;
 }
 
 class RaspReporterNotifier extends ValueNotifier<RaspReporterState> {
-  RaspReporterNotifier({this.monitor}) : super(const RaspReporterState());
+  RaspReporterNotifier({required this.monitor})
+    : super(const RaspReporterState());
 
-  final MonitorNotifier? monitor;
+  final MonitorNotifier monitor;
 
   Future<void> forceDartError() async {
-    monitor?.addSystemMessage('Forcing manual Dart error...');
-    try {
-      throw StateError('Simulated crash from example app');
-    } catch (e, st) {
-      await RaspReporter.instance.captureException(
-        e,
-        stackTrace: st,
-        hint: 'simulated:button-press',
-      );
-    }
-    _updateSummary('Sent manual error');
+    monitor.addSystemMessage(AppStrings.forcingDartError);
+    await RaspReporter.instance.captureException(
+      StateError(AppStrings.simulatedCrash),
+      stackTrace: StackTrace.current,
+      hint: ExampleConfig.manualErrorHint,
+    );
+    _updateSummary(AppStrings.manualErrorSent);
   }
 
   Future<void> flushNow() async {
-    monitor?.addSystemMessage('Flushing pending reports...');
+    monitor.addSystemMessage(AppStrings.flushingReports);
     await RaspReporter.instance.flushPending();
-    _updateSummary('Flush requested');
+    _updateSummary(AppStrings.flushRequested);
   }
 
   void _updateSummary(String message) {

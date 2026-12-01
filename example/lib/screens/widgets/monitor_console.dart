@@ -1,7 +1,7 @@
+import 'package:flutter_rasp_example/constants/constants.dart';
+import 'package:flutter_rasp_example/models/models.dart';
+import 'package:flutter_rasp_example/notifiers/notifiers.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../models/monitor_log.dart';
-import '../../notifiers/monitor_notifier.dart';
 
 class MonitorConsole extends StatefulWidget {
   const MonitorConsole({required this.notifier, super.key});
@@ -69,7 +69,7 @@ class _MonitorConsoleState extends State<MonitorConsole> {
                 if (logs.isEmpty) {
                   return const Center(
                     child: Text(
-                      'Waiting for events...',
+                      AppStrings.waitingForEvents,
                       style: TextStyle(
                         fontFamily: 'monospace',
                         color: Color(0xFF4A5568),
@@ -124,7 +124,7 @@ class _ConsoleHeader extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           const Text(
-            'RASP Monitor',
+            AppStrings.monitorTitle,
             style: TextStyle(
               fontFamily: 'monospace',
               color: Color(0xFF00E676),
@@ -139,13 +139,13 @@ class _ConsoleHeader extends StatelessWidget {
             builder: (context, logs, _) {
               final threatCount = logs
                   .where(
-                    (l) =>
-                        l.source == LogSource.monitor ||
-                        l.source == LogSource.scan,
+                    (log) =>
+                        log.source == LogSource.monitor ||
+                        log.source == LogSource.scan,
                   )
                   .length;
               return Text(
-                '$threatCount events',
+                AppStrings.eventCount(threatCount),
                 style: const TextStyle(
                   fontFamily: 'monospace',
                   color: Color(0xFF4A5568),
@@ -216,11 +216,11 @@ class _LogLine extends StatelessWidget {
           ),
           children: [
             TextSpan(
-              text: '[${log.timeFormatted}] ',
+              text: AppStrings.logTime(log.timeFormatted),
               style: const TextStyle(color: Color(0xFF4A5568)),
             ),
             TextSpan(
-              text: '[${log.sourceTag}] ',
+              text: AppStrings.logTag(log.sourceTag),
               style: TextStyle(color: tagColor, fontWeight: FontWeight.w700),
             ),
             TextSpan(

@@ -6,50 +6,48 @@ import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_rasp/flutter_rasp.dart';
+import 'package:flutter_rasp_example/constants/constants.dart';
 import 'package:http/io_client.dart';
-
-import '../backend_host.dart';
 
 enum SslPinningStatus { idle, testing, success, warning, failure }
 
-enum SslPinningMode { plainPem, encrypted, download, remote }
+enum SslPinningMode {
+  plainPem(AppStrings.sslModePlain),
+  encrypted(AppStrings.sslModeEncrypted),
+  download(AppStrings.sslModeDownload),
+  remote(AppStrings.sslModeRemote),
+  undefined('');
+
+  const SslPinningMode(this.label);
+
+  final String label;
+}
 
 class SslPinningNotifier extends ValueNotifier<SslPinningStatus> {
   SslPinningNotifier() : super(SslPinningStatus.idle);
 
-  String? lastError;
-  String? lastMessage;
-  SslPinningMode? lastMode;
-
-  // The pinned asset is GitHub's root CA (USERTrust ECC, valid to 2038),
-  // not the leaf — leaf certs rotate every ~90 days, the root doesn't.
-  static const _url = 'https://api.github.com/zen';
-  static const _timeout = Duration(seconds: 15);
-
-  // ─── 1. Local, NOT encrypted: plain .pem asset, no passphrase ───
-
   static const _plainConfig = SslPinningConfig(
-    certificateAssetPaths: ['assets/certs/api.github.com.pem'],
+    certificateAssetPaths: [ExampleConfig.plainCertificateAsset],
   );
-
-  // ─── 2. Local, ENCRYPTED: .enc asset + passphrase ───
-  // Generated with the Certificate Encryptor web tool.
 
   static const _encryptedConfig = SslPinningConfig(
-    certificateAssetPaths: ['assets/certs/api.github.com.enc'],
-    passphrase: 'flutter_rasp',
+    certificateAssetPaths: [ExampleConfig.encryptedCertificateAsset],
+    passphrase: ExampleConfig.certificatePassphrase,
   );
-
-  // ─── 3. Remote: downloaded from your endpoint ───
-  // The mock backend serves the encrypted certificate at /cert.enc.
-  // Point this at your own CDN / API endpoint in production.
 
   static final _remoteConfig = RemoteCertificateConfig(
-    url: Uri.parse('http://$backendHost:8787/cert.enc'),
-    passphrase: 'flutter_rasp',
+    url: ExampleConfig.remoteCertificateUrl,
+    passphrase: ExampleConfig.certificatePassphrase,
   );
 
-  // ─── Local, NOT encrypted (.pem) ───
+  static final Uri _pinnedUri = Uri.parse(ExampleConfig.pinnedUrl);
+
+  static const _firstSuccessStatus = 200;
+  static const _firstRedirectStatus = 300;
+
+  String lastError = '';
+  String lastMessage = '';
+  SslPinningMode lastMode = SslPinningMode.undefined;
 
   Future<void> testPlainDartIo() =>
       _testDartIo(_plainConfig, SslPinningMode.plainPem);
@@ -60,8 +58,6 @@ class SslPinningNotifier extends ValueNotifier<SslPinningStatus> {
   Future<void> testPlainHttp() =>
       _testHttp(_plainConfig, SslPinningMode.plainPem);
 
-  // ─── Local, ENCRYPTED (.enc + passphrase) ───
-
   Future<void> testEncryptedDartIo() =>
       _testDartIo(_encryptedConfig, SslPinningMode.encrypted);
 
@@ -71,126 +67,114 @@ class SslPinningNotifier extends ValueNotifier<SslPinningStatus> {
   Future<void> testEncryptedHttp() =>
       _testHttp(_encryptedConfig, SslPinningMode.encrypted);
 
-  // ─── Remote certificate ───
+  Future<void> downloadCertificate() => _run(SslPinningMode.download, () async {
+    final downloaded = await SslPinningClient.downloadCertificate(
+      _remoteConfig,
+    );
+    lastMessage = downloaded
+        ? AppStrings.sslDownloaded
+        : AppStrings.sslRestored;
+    value = SslPinningStatus.success;
+  });
 
-  /// Downloads the certificate from the endpoint, always replacing the
-  /// stored copy. After this, [testRemote] works synchronously.
-  Future<void> downloadCertificate() async {
-    _start(SslPinningMode.download);
-    try {
-      final downloaded = await SslPinningClient.downloadCertificate(
-        _remoteConfig,
-      );
-      lastMessage = downloaded
-          ? 'Downloaded — stored copy replaced'
-          : 'Offline — restored stored copy';
-      value = SslPinningStatus.success;
-    } catch (e) {
-      _fail(e);
-    }
-  }
-
-  /// Uses the previously downloaded certificate — the pinned client is
-  /// built synchronously, no await needed.
-  Future<void> testRemote() async {
-    _start(SslPinningMode.remote);
-    try {
-      final client = SslPinningClient.createRemoteHttpClient(_remoteConfig);
-      await _request(client);
-    } catch (e) {
-      _fail(e);
-    }
-  }
+  Future<void> testRemote() => _run(
+    SslPinningMode.remote,
+    () => _request(SslPinningClient.createRemoteHttpClient(_remoteConfig)),
+  );
 
   void reset() {
-    lastError = null;
-    lastMessage = null;
-    lastMode = null;
+    lastError = '';
+    lastMessage = '';
+    lastMode = SslPinningMode.undefined;
     value = SslPinningStatus.idle;
   }
 
-  Future<void> _testDartIo(SslPinningConfig config, SslPinningMode mode) async {
-    _start(mode);
-    try {
-      final client = await SslPinningClient.createHttpClient(config);
-      await _request(client);
-    } catch (e) {
-      _fail(e);
-    }
-  }
+  Future<void> _testDartIo(SslPinningConfig config, SslPinningMode mode) =>
+      _run(mode, () async {
+        final client = await SslPinningClient.createHttpClient(config);
+        await _request(client);
+      });
 
-  Future<void> _testDio(SslPinningConfig config, SslPinningMode mode) async {
-    _start(mode);
-    Dio? dio;
-    try {
-      final client = await SslPinningClient.createHttpClient(config);
-      dio = Dio()
-        ..httpClientAdapter = IOHttpClientAdapter(
-          createHttpClient: () => client,
+  Future<void> _testDio(SslPinningConfig config, SslPinningMode mode) =>
+      _run(mode, () async {
+        final client = await SslPinningClient.createHttpClient(config);
+        final dio = Dio()
+          ..httpClientAdapter = IOHttpClientAdapter(
+            createHttpClient: () => client,
+          );
+        try {
+          final response = await dio
+              .get<Object?>(
+                ExampleConfig.pinnedUrl,
+                options: Options(validateStatus: (_) => true),
+              )
+              .timeout(ExampleConfig.requestTimeout);
+          _finish(response.statusCode ?? 0);
+        } finally {
+          dio.close();
+        }
+      });
+
+  Future<void> _testHttp(SslPinningConfig config, SslPinningMode mode) =>
+      _run(mode, () async {
+        final httpClient = IOClient(
+          await SslPinningClient.createHttpClient(config),
         );
-      // Let non-2xx statuses reach _finish instead of throwing, matching
-      // the dart:io and http flows.
-      final response = await dio
-          .get(_url, options: Options(validateStatus: (_) => true))
-          .timeout(_timeout);
-      _finish(response.statusCode ?? 0);
-    } catch (e) {
-      _fail(e);
-    } finally {
-      dio?.close();
-    }
-  }
-
-  Future<void> _testHttp(SslPinningConfig config, SslPinningMode mode) async {
-    _start(mode);
-    IOClient? httpClient;
-    try {
-      final client = await SslPinningClient.createHttpClient(config);
-      httpClient = IOClient(client);
-      final response = await httpClient.get(Uri.parse(_url)).timeout(_timeout);
-      _finish(response.statusCode);
-    } catch (e) {
-      _fail(e);
-    } finally {
-      httpClient?.close();
-    }
-  }
+        try {
+          final response = await httpClient
+              .get(_pinnedUri)
+              .timeout(ExampleConfig.requestTimeout);
+          _finish(response.statusCode);
+        } finally {
+          httpClient.close();
+        }
+      });
 
   Future<void> _request(HttpClient client) async {
     try {
-      final request = await client.getUrl(Uri.parse(_url)).timeout(_timeout);
-      final response = await request.close().timeout(_timeout);
-      await response.transform(utf8.decoder).join().timeout(_timeout);
+      final request = await client
+          .getUrl(_pinnedUri)
+          .timeout(ExampleConfig.requestTimeout);
+      final response = await request.close().timeout(
+        ExampleConfig.requestTimeout,
+      );
+      await response
+          .transform(utf8.decoder)
+          .join()
+          .timeout(ExampleConfig.requestTimeout);
       _finish(response.statusCode);
     } finally {
       client.close();
     }
   }
 
-  void _start(SslPinningMode mode) {
-    value = SslPinningStatus.testing;
-    lastError = null;
-    lastMessage = null;
+  Future<void> _run(SslPinningMode mode, Future<void> Function() body) async {
+    lastError = '';
+    lastMessage = '';
     lastMode = mode;
+    value = SslPinningStatus.testing;
+    try {
+      await body();
+    } on Object catch (error) {
+      _fail(error);
+    }
   }
 
   void _finish(int statusCode) {
-    // Any HTTP response proves the pinned TLS handshake succeeded —
-    // a pin mismatch would have thrown a HandshakeException instead.
-    // Non-2xx still means the server itself had a problem.
-    final ok = statusCode >= 200 && statusCode < 300;
+    final ok =
+        statusCode >= _firstSuccessStatus && statusCode < _firstRedirectStatus;
     lastMessage = ok
-        ? 'Pinned TLS OK — HTTP $statusCode'
-        : 'Pin OK, but server returned HTTP $statusCode';
+        ? AppStrings.sslPinnedOk(statusCode)
+        : AppStrings.sslServerReturned(statusCode);
     value = ok ? SslPinningStatus.success : SslPinningStatus.warning;
   }
 
-  void _fail(Object e) {
-    final cause = e is DioException ? (e.error ?? e) : e;
+  void _fail(Object error) {
+    final cause = error is DioException ? (error.error ?? error) : error;
     lastError = switch (cause) {
-      TlsException _ => 'Pin mismatch: $cause',
+      TlsException _ => AppStrings.sslMismatchCause(cause),
       TimeoutException _ ||
-      SocketException _ => 'Network issue (not a pin failure): $cause',
+      SocketException _ => AppStrings.sslNetworkIssue(cause),
       _ => cause.toString(),
     };
     value = SslPinningStatus.failure;

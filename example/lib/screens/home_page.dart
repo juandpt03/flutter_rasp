@@ -1,7 +1,6 @@
+import 'package:flutter_rasp_example/main.dart';
+import 'package:flutter_rasp_example/screens/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../main.dart';
-import 'widgets/widgets.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});

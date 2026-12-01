@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_rasp/flutter_rasp.dart';
+import 'package:flutter_rasp_example/constants/constants.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DashboardHeader extends StatelessWidget {
   const DashboardHeader({required this.policy, super.key});
@@ -21,18 +22,18 @@ class DashboardHeader extends StatelessWidget {
               const Icon(Icons.security, color: Color(0xFF00E676), size: 20),
               const SizedBox(width: 10),
               const Text(
-                'FLUTTER RASP',
+                AppStrings.headerTitle,
                 style: TextStyle(
                   fontFamily: 'monospace',
                   color: Color(0xFFE0E0E0),
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 2.0,
+                  letterSpacing: 2,
                 ),
               ),
               const SizedBox(width: 8),
               const Text(
-                'v6.1',
+                AppStrings.headerVersion,
                 style: TextStyle(
                   fontFamily: 'monospace',
                   color: Color(0xFF7A7A8A),
@@ -57,13 +58,13 @@ class DashboardHeader extends StatelessWidget {
                       _Dot(),
                       SizedBox(width: 6),
                       Text(
-                        'ACTIVE',
+                        AppStrings.headerActive,
                         style: TextStyle(
                           fontFamily: 'monospace',
                           color: Color(0xFF00E676),
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
-                          letterSpacing: 1.0,
+                          letterSpacing: 1,
                         ),
                       ),
                     ],
@@ -79,18 +80,18 @@ class DashboardHeader extends StatelessWidget {
             runSpacing: 4,
             children: [
               const Text(
-                'ACTIVE CONTROLS',
+                AppStrings.activeControls,
                 style: TextStyle(
                   fontFamily: 'monospace',
                   color: Color(0xFFFFB066),
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 1.0,
+                  letterSpacing: 1,
                 ),
               ),
               if (exits.isEmpty)
                 const Text(
-                  '∅ report-only',
+                  AppStrings.reportOnly,
                   style: TextStyle(
                     fontFamily: 'monospace',
                     color: Color(0xFF555566),
@@ -98,7 +99,7 @@ class DashboardHeader extends StatelessWidget {
                   ),
                 )
               else
-                for (final t in exits)
+                for (final threat in exits)
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 6,
@@ -109,7 +110,7 @@ class DashboardHeader extends StatelessWidget {
                       borderRadius: BorderRadius.circular(3),
                     ),
                     child: Text(
-                      t.name,
+                      threat.name,
                       style: const TextStyle(
                         fontFamily: 'monospace',
                         color: Color(0xFFFF7676),
