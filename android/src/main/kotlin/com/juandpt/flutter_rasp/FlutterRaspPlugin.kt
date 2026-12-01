@@ -24,7 +24,6 @@ import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
 class FlutterRaspPlugin : FlutterPlugin, FlutterRaspHostApi, ActivityAware {
-
     companion object {
         private const val TAG = "FlutterRASP"
     }
@@ -41,8 +40,6 @@ class FlutterRaspPlugin : FlutterPlugin, FlutterRaspHostApi, ActivityAware {
     @Volatile private var exitThreats: List<String> = emptyList()
     @Volatile private var monitoringActive = false
 
-    // Reporter init/dispose can wait on in-flight HTTP work, so they run
-    // off the main thread; one thread keeps them in call order.
     private val reporterLifecycle: ExecutorService =
         Executors.newSingleThreadExecutor { runnable ->
             Thread(runnable, "flutter-rasp-reporter-lifecycle").apply { isDaemon = true }
@@ -63,7 +60,6 @@ class FlutterRaspPlugin : FlutterPlugin, FlutterRaspHostApi, ActivityAware {
         applicationContext = null
         reporterLifecycle.shutdown()
     }
-
 
     override fun startMonitoring(config: RaspConfigMessage, callback: (Result<Unit>) -> Unit) {
         val context = applicationContext
@@ -157,7 +153,6 @@ class FlutterRaspPlugin : FlutterPlugin, FlutterRaspHostApi, ActivityAware {
         callback(Result.success(Unit))
     }
 
-
     override fun initReporter(
         config: ReporterConfigMessage,
         callback: (Result<Unit>) -> Unit,
@@ -232,7 +227,6 @@ class FlutterRaspPlugin : FlutterPlugin, FlutterRaspHostApi, ActivityAware {
         callback(Result.success(Unit))
     }
 
-
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
         attachActivity(binding.activity)
     }
@@ -249,8 +243,6 @@ class FlutterRaspPlugin : FlutterPlugin, FlutterRaspHostApi, ActivityAware {
         detachActivity()
     }
 
-    // A recreated Activity has a new window without FLAG_SECURE or the
-    // overlay protection, and a new screen-recording callback target.
     private fun attachActivity(newActivity: Activity) {
         activity = newActivity
         if (screenCaptureManager.isBlocked()) {
@@ -266,7 +258,6 @@ class FlutterRaspPlugin : FlutterPlugin, FlutterRaspHostApi, ActivityAware {
         ScreenRecordingMonitor.detach()
         activity = null
     }
-
 
     private fun applyAndroidConfig(config: AndroidConfigMessage) {
         DetectorRegistry.configure(config.signingCertHashes, config.supportedStores)
@@ -304,13 +295,10 @@ class FlutterRaspPlugin : FlutterPlugin, FlutterRaspHostApi, ActivityAware {
                     }
                 }
             } catch (_: Throwable) {
-                // Throwable: anything escaping cancels all future runs.
             }
         }, 0L, intervalMs, TimeUnit.MILLISECONDS)
     }
 
-    // Debuggable builds only: in release the log would tell an attacker
-    // which check fired.
     private fun logTermination(detected: List<String>, matched: List<String>) {
         val debuggable = applicationContext?.applicationInfo?.flags?.let {
             it and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
@@ -327,7 +315,6 @@ class FlutterRaspPlugin : FlutterPlugin, FlutterRaspHostApi, ActivityAware {
     }
 
     private fun terminateApp(matchedExitThreats: List<String>) {
-        // Synchronous; the reporter caps itself at config.exitTimeoutMs.
         runCatching { Reporter.get()?.reportExitThreat(matchedExitThreats) }
 
         val currentActivity = activity

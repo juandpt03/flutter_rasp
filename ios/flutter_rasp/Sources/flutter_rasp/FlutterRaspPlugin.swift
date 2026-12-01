@@ -3,7 +3,6 @@ import FlutterRaspCore
 import UIKit
 
 public class FlutterRaspPlugin: NSObject, FlutterPlugin, FlutterRaspHostApi {
-
     private let monitoringQueue = DispatchQueue(label: "com.juandpt.flutter_rasp.monitoring", qos: .utility)
     private let screenCaptureManager = ScreenCaptureManager.shared
     private var flutterApi: FlutterRaspFlutterApi?
@@ -37,7 +36,6 @@ public class FlutterRaspPlugin: NSObject, FlutterPlugin, FlutterRaspHostApi {
             binaryMessenger: registrar.messenger()
         )
     }
-
 
     func startMonitoring(config: RaspConfigMessage, completion: @escaping (Result<Void, Error>) -> Void) {
         enabledThreats = config.enabledThreats
@@ -102,11 +100,9 @@ public class FlutterRaspPlugin: NSObject, FlutterPlugin, FlutterRaspHostApi {
         completion(.success(screenCaptureManager.getIsBlocked()))
     }
 
-    /// Overlay windows from other apps don't exist on iOS.
     func blockOverlays(enabled: Bool, completion: @escaping (Result<Void, Error>) -> Void) {
         completion(.success(()))
     }
-
 
     func initReporter(
         config: ReporterConfigMessage,
@@ -183,13 +179,10 @@ public class FlutterRaspPlugin: NSObject, FlutterPlugin, FlutterRaspHostApi {
         completion(.success(()))
     }
 
-
     private func applyIosConfig(_ config: IosConfigMessage) {
         DetectorRegistry.shared.configure(teamId: config.teamId, bundleIds: config.bundleIds)
     }
 
-    /// Debug builds only: in release the log would tell an attacker which
-    /// check fired.
     private func logTermination(detected: [String], matched: [String]) {
         #if DEBUG
         let separator = String(repeating: "!", count: 60)
@@ -204,7 +197,6 @@ public class FlutterRaspPlugin: NSObject, FlutterPlugin, FlutterRaspHostApi {
     }
 
     private func terminateApp(matchedExitThreats: [String]) {
-        // Synchronous; Reporter blocks for at most config.exitTimeoutMs.
         Reporter.shared?.reportExitThreat(matched: matchedExitThreats)
         exit(1)
     }
