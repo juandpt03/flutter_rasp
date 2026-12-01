@@ -12,7 +12,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --shards) shards="${2:-}"; shift 2 ;;
     --shards=*) shards="${1#*=}"; shift ;;
-    *) echo "usage: tools/test.sh [--shards N]" >&2; exit 2 ;;
+    *) echo "usage: tool/test.sh [--shards N]" >&2; exit 2 ;;
   esac
 done
 
